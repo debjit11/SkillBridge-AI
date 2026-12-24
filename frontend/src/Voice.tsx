@@ -1,0 +1,259 @@
+import { useRef, useEffect, useState } from 'react'
+import { Volume2, Pause, Mic, Square, RotateCcw } from 'lucide-react'
+import type { Lang } from './types'
+import { useAction, useUI } from './shared'
+import { api, client } from './api'
+
+// Decode the browser's native recording locally, then mix and resample for Saaras.
+export async function wav(blob: Blob): Promise<Blob> {
+  const decoder = new AudioContext()
+  let native: AudioBuffer
+  try {
+    native = await decoder.decodeAudioData(await blob.arrayBuffer())
+  } finally {
+    await decoder.close()
+  }
+  const count = Math.min(480000, Math.ceil(16000 * native.duration))
+  const ctx = new OfflineAudioContext(1, count, 16000)
+  const input = ctx.createBufferSource()
+  input.buffer = native
+  input.connect(ctx.destination)
+  input.start()
+  const samples = (await ctx.startRendering()).getChannelData(0)
+  const data = new ArrayBuffer(44 + samples.length * 2)
+  const view = new DataView(data)
+  const str = (i: number, s: string) =>
+    [...s].forEach((c, n) => view.setUint8(i + n, c.charCodeAt(0)))
+  const int = (offset: number, v: number) => view.setUint32(offset, v, true)
+  str(0, 'RIFF')
+  int(4, data.byteLength - 8)
+  str(8, 'WAVEfmt ')
+  int(16, 16)
+  view.setUint16(20, 1, true)
+  view.setUint16(22, 1, true)
+  int(24, 16000)
+  int(28, 32000)
+  view.setUint16(32, 2, true)
+  view.setUint16(34, 16, true)
+  str(36, 'data')
+  int(40, data.byteLength - 44)
+  samples.forEach((v, i) =>
+    view.setInt16(44 + 2 * i, Math.max(-1, Math.min(1, v)) * 32767, true),
+  )
+  return new Blob([data], { type: 'audio/wav' })
+}
+export function Listen({ text, language }: { text: string; language?: Lang }) {
+  const { health, lang, t } = useUI(),
+    { run, busy } = useAction()
+  const [playing, setPlaying] = useState(false),
+    [ended, setEnded] = useState(false)
+  const audio = useRef<HTMLAudioElement | null>(null)
+  const code = language || lang
+  const generation = useRef(0)
+  useEffect(() => {
+    setEnded(false)
+    setPlaying(false)
+    return () => {
+      generation.current++
+      audio.current?.pause()
+      if (audio.current) URL.revokeObjectURL(audio.current.src)
+      audio.current = null
+    }
+  }, [text, code])
+  if (!health.live || (health.used >= health.limit && !audio.current))
+    return null
+  function toggle() {
+    run(async () => {
+      if (playing) {
+        audio.current?.pause()
+        setPlaying(false)
+        return
+      }
+      if (!audio.current) {
+        const version = generation.current
+        const blob = await api<Blob>('speech/speak', {
+          text: text.slice(0, 2000),
+          language: code,
+        }).finally(() => {
+          void client.invalidateQueries({ queryKey: ['health'] })
+        })
+        if (version !== generation.current) return
+        audio.current = new Audio(URL.createObjectURL(blob))
+        audio.current.onended = () => {
+          setPlaying(false)
+          setEnded(true)
+        }
+      }
+      await audio.current.play()
+      setPlaying(true)
+    })
+  }
+  return (
+    <button
+      type="button"
+      className="btn outline small"
+      disabled={busy}
+      onClick={toggle}
+    >
+      {playing ? <Pause /> : ended ? <RotateCcw /> : <Volume2 />}
+      {busy
+        ? '…'
+        : playing
+          ? t('Pause', 'থামান', 'रोकें')
+          : ended
+            ? t('Replay', 'আবার শুনুন', 'दोबारा सुनें')
+            : t('Listen', 'শুনুন', 'सुनें')}
+    </button>
+  )
+}
+export function VoiceInput({
+  value,
+  change,
+  language,
+  placeholder,
+}: {
+  value: string
+  change: (s: string) => void
+  language?: Lang
+  placeholder?: string
+}) {
+  const { health, lang, t, notify } = useUI(),
+    { run, busy } = useAction()
+  const [seconds, setSeconds] = useState(-1)
+  const recorder = useRef<MediaRecorder | null>(null)
+  const timer = useRef<number>(0),
+    active = useRef(true)
+  const langCode = language || lang
+  useEffect(() => {
+    active.current = true
+    return () => {
+      active.current = false
+      clearInterval(timer.current)
+      const r = recorder.current
+      if (r) {
+        r.onstop = null
+        r.stream.getTracks().forEach((a) => a.stop())
+      }
+    }
+  }, [])
+  function stop() {
+    if (recorder.current?.state === 'recording') recorder.current.stop()
+    clearInterval(timer.current)
+    setSeconds(-1)
+  }
+  function start() {
+    run(async () => {
+      if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
+        throw Error('Recording unavailable. Use the text field.')
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const release = () => stream.getTracks().forEach((a) => a.stop())
+      if (!active.current) {
+        release()
+        return
+      }
+      try {
+        const r = (recorder.current = new MediaRecorder(stream)),
+          parts: Blob[] = []
+        r.ondataavailable = (e) => parts.push(e.data)
+        r.onerror = () => {
+          release()
+          stop()
+          notify('Recording stopped. Type your answer instead.', true)
+        }
+        r.onstop = () => {
+          clearInterval(timer.current)
+          setSeconds(-1)
+          release()
+          if (!active.current) return
+          run(async () => {
+            const form = new FormData()
+            form.append(
+              'file',
+              await wav(new Blob(parts, { type: r.mimeType })),
+              'answer.wav',
+            )
+            const { transcript } = await api<{ transcript: string }>(
+              'speech/transcribe?language=' + langCode,
+              form,
+            ).finally(() => {
+              void client.invalidateQueries({ queryKey: ['health'] })
+            })
+            if (active.current)
+              change((value + ' ' + transcript).trim().slice(0, 2000))
+          })
+        }
+        r.start()
+        setSeconds(0)
+        let s = 0
+        timer.current = window.setInterval(() => {
+          if (++s >= 29) stop()
+          else setSeconds(s)
+        }, 1000)
+      } catch (e) {
+        release()
+        throw e
+      }
+    })
+  }
+  return (
+    <div className="stack tight">
+      <textarea
+        maxLength={2000}
+        aria-label={t('Your answer', 'আপনার উত্তর', 'आपका उत्तर')}
+        placeholder={
+          placeholder || t('Type your answer…', 'উত্তর লিখুন…', 'उत्तर लिखें…')
+        }
+        value={value}
+        disabled={seconds >= 0 || busy}
+        onChange={(e) => change(e.target.value)}
+      />
+      {health.live && (health.used < health.limit || seconds >= 0) ? (
+        <div className="row">
+          <button
+            type="button"
+            className={'btn small ' + (seconds >= 0 ? 'danger' : 'outline')}
+            onClick={seconds >= 0 ? stop : start}
+            disabled={busy}
+          >
+            {seconds >= 0 ? (
+              <>
+                <Square />
+                {seconds}s · {t('Stop', 'থামান', 'रोकें')}
+              </>
+            ) : busy ? (
+              '…'
+            ) : (
+              <>
+                <Mic />
+                {t('Record answer', 'রেকর্ড করুন', 'रिकॉर्ड करें')}
+              </>
+            )}
+          </button>
+          <small>
+            {t(
+              'Up to 29s sent to Sarvam. Edit before submitting.',
+              '২৯ সেকেন্ড পর্যন্ত Sarvam-এ যাবে। পাঠানোর আগে বদলান।',
+              '29 सेकंड तक Sarvam को भेजे जाएँगे। भेजने से पहले सुधारें।',
+            )}
+          </small>
+        </div>
+      ) : health.live ? (
+        <small>
+          {t(
+            'Voice limit reached until midnight IST. You can type instead.',
+            'ভারতীয় সময় রাত ১২টা পর্যন্ত কণ্ঠের সীমা শেষ। টাইপ করতে পারেন।',
+            'भारतीय समय रात 12 बजे तक आवाज़ की सीमा पूरी है। आप टाइप कर सकते हैं।',
+          )}
+        </small>
+      ) : (
+        <small>
+          {t(
+            'Text mode · Voice needs a live Sarvam connection.',
+            'টেক্সট মোড · কণ্ঠের জন্য লাইভ Sarvam দরকার।',
+            'टेक्स्ट मोड · आवाज़ के लिए लाइव Sarvam चाहिए।',
+          )}
+        </small>
+      )}
+    </div>
+  )
+}

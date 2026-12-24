@@ -1,0 +1,14 @@
+**
+!backend/
+!backend/app/
+!backend/app/*.py
+!backend/requirements.txt
+!frontend/
+!frontend/src/
+!frontend/src/**
+!frontend/e2e/
+!frontend/e2e/*.ts
+!frontend/.npmrc
+!frontend/*.json
+!frontend/*.ts
+!frontend/index.html

@@ -1,0 +1,12 @@
+services:
+  - type: web
+    name: skillbridge-ai
+    runtime: docker
+    plan: free
+    region: singapore
+    healthCheckPath: /healthz
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SARVAM_LIVE
+        value: "false"
