@@ -137,7 +137,7 @@ export function Home() {
               </h1>
               <p>
                 {t(
-                  'Build technical skills, practise interviews and speak English with confidence. Learn at your pace in English, বাংলা or हिन्दी.',
+                  'Build technical skills, practise interviews and speak English with confidence. Choose a language for AI lessons and voice practice.',
                   'প্রযুক্তি শিখুন, ইন্টারভিউ দিন এবং আত্মবিশ্বাসের সঙ্গে ইংরেজি বলুন। নিজের গতিতে শিখুন বাংলা, हिन्दी বা English-এ।',
                   'तकनीकी कौशल सीखें, इंटरव्यू का अभ्यास करें और आत्मविश्वास से अंग्रेज़ी बोलें। हिन्दी, বাংলা या English में अपनी गति से सीखें।',
                 )}
@@ -153,6 +153,10 @@ export function Home() {
                   {t('Explore demo', 'ডেমো দেখুন', 'डेमो देखें')}
                 </button>
               </div>
+              <small>
+                Explore demo uses sample progress. Open a lesson and choose
+                Generate explanation when live AI is available.
+              </small>
             </motion.div>
             <TutorArt />
           </div>
@@ -179,7 +183,7 @@ export function Home() {
             </h2>
             <p>
               {t(
-                'Start with three questions. Each exercise and interview updates your concept map. Miss a concept and your next lesson takes you back to it, with a fresh example and a review date.',
+                'Try a Python lesson on loops after three starter questions. Each exercise and interview updates your concept map. Miss a concept and your next lesson takes you back to it, with a fresh example and a review date.',
                 'তিনটি প্রশ্ন দিয়ে শুরু করুন। অনুশীলন ও ইন্টারভিউয়ের ফল অনুযায়ী মানচিত্র বদলায়। ভুল হলেই পাবেন সংশ্লিষ্ট পাঠ ও পুনরাবৃত্তির দিন।',
                 'तीन सवालों से शुरू करें। अभ्यास और इंटरव्यू आपके कौशल का मानचित्र बदलते हैं। चूक होने पर संबंधित पाठ और दोहराने की तारीख पाएँ।',
               )}
