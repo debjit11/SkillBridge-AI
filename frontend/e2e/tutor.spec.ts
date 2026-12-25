@@ -8,7 +8,7 @@ test('Tutor shows the source, preserves the question and updates the last attemp
   await page.addInitScript(() =>
     sessionStorage.setItem('skillbridge-demo', '1'),
   )
-  let used = 18
+  let used = 17
   await page.route('**/api/health', async (route) => {
     const res = await route.fetch()
     await route.fulfill({
@@ -17,7 +17,7 @@ test('Tutor shows the source, preserves the question and updates the last attemp
   })
   await page.route('**/api/lessons/generate', async (route) => {
     used += 1
-    if (used === 19) {
+    if (used === 18) {
       await route.fulfill({
         json: {
           explanation: 'একটি লুপ একই কাজ বারবার করে।',
@@ -32,12 +32,33 @@ test('Tutor shows the source, preserves the question and updates the last attemp
       })
     }
   })
+  await page.route('**/api/lessons/review', async (route) => {
+    expect(route.request().postDataJSON().answer).toBe('range(5)')
+    used++
+    await route.fulfill({
+      json: {
+        explanation: 'Five iterations',
+        example: '0 1 2 3 4',
+        next_step: 'Try six',
+      },
+    })
+  })
+  await page.setViewportSize({ width: 375, height: 812 })
   await page.goto('/lesson/loops')
   const generate = page.getByRole('button', { name: 'ব্যাখ্যা চাই' })
   const input = page.getByPlaceholder('প্রশ্ন করুন')
   await input.fill('What is a loop?')
   await generate.click()
   await expect(page.getByText('Sarvam-এর উত্তর')).toBeVisible()
+  await page.locator('.ai-practice textarea').fill('range(5)')
+  await page
+    .getByRole('button', { name: 'Send answer to Sarvam for feedback' })
+    .click()
+  await expect(page.getByText('Five iterations')).toBeVisible()
+  expect(
+    await page.evaluate(() => document.body.scrollWidth <= innerWidth),
+  ).toBeTruthy()
+  await page.setViewportSize({ width: 1440, height: 960 })
   await expect(page.getByText('Sarvam · 19 / 20')).toBeVisible()
   await input.fill('What is Python? Show an example.')
   await generate.click()
