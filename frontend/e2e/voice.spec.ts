@@ -38,7 +38,7 @@ for (const code of ['bn', 'hi']) {
           start + 8 + content.readUInt32LE(start + 4),
         )
         await route.fulfill({
-          json: { transcript: code === 'bn' ? 'আমি জানি' : 'मैं जानता हूँ' },
+          json: { transcript: code === 'bn' ? 'আমি জানি' : 'I know' },
         })
       })
       await page.route('**/api/speech/speak', async (route) => {
@@ -49,10 +49,20 @@ for (const code of ['bn', 'hi']) {
       await page.goto('/interview')
       await page.getByLabel('ইন্টারভিউয়ের ভাষা').selectOption(code)
       await page.getByRole('button', { name: 'ইন্টারভিউ শুরু করুন' }).click()
+      if (code === 'hi') {
+        await page.getByLabel('Translate English speech').check()
+        await page.route('**/api/translate', (route) => {
+          expect(route.request().postDataJSON()).toEqual({
+            text: 'I know',
+            language: 'hi',
+          })
+          return route.fulfill({ json: { text: 'मैं जानता हूँ' } })
+        })
+      }
       await page.getByRole('button', { name: 'রেকর্ড করুন' }).click()
       await expect(page.getByRole('button', { name: /1s ·/ })).toBeVisible()
       const upload = page.waitForRequest(
-        '**/api/speech/transcribe?language=' + code,
+        '**/api/speech/transcribe?language=' + (code === 'hi' ? 'en' : code),
       )
       await page.getByRole('button', { name: /থামান/ }).click()
       await upload
@@ -73,3 +83,34 @@ for (const code of ['bn', 'hi']) {
     },
   )
 }
+
+test('Kannada dashboard and narration use the selected language', async ({
+  page,
+  request,
+}) => {
+  await request.post('/api/demo', { data: {} })
+  await page.addInitScript(() =>
+    sessionStorage.setItem('skillbridge-demo', '1'),
+  )
+  const health = await (await request.get('/api/health')).json()
+  await page.route('**/api/health', (route) =>
+    route.fulfill({ json: { ...health, live: true, used: 0, limit: 20 } }),
+  )
+  const text = 'ಒಂದು ಕೆಲಸವನ್ನು ಮತ್ತೆ ಮತ್ತೆ ಮಾಡಲು ಲೂಪ್ ಬಳಸಬಹುದು.'
+  await page.route('**/api/translate', (route) => {
+    expect(route.request().postDataJSON().language).toBe('kn')
+    return route.fulfill({ json: { text } })
+  })
+  await page.goto('/dashboard')
+  await page.getByLabel('Language', { exact: true }).selectOption('kn')
+  await expect(page.getByText('ಒಟ್ಟು ಪ್ರಾವೀಣ್ಯ')).toBeVisible()
+  await page.goto('/lesson/loops')
+  await expect(page.getByText(text)).toBeVisible()
+  await page.route('**/api/speech/speak', (route) =>
+    route.fulfill({ status: 503, json: { detail: 'Playback unavailable' } }),
+  )
+  const speech = page.waitForRequest('**/api/speech/speak')
+  await page.getByRole('button', { name: 'ಆಲಿಸಿ' }).first().click()
+  expect((await speech).postDataJSON()).toEqual({ text, language: 'kn' })
+  await expect(page.getByText('Playback unavailable')).toBeVisible()
+})
