@@ -6,6 +6,7 @@ from typing import NamedTuple
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.provider import Provider, ProviderError
+from app.schemas import LANGUAGES
 
 
 class Scenario(NamedTuple):
@@ -208,7 +209,7 @@ _DIALOGUES = {
 }
 
 SCENARIOS = {slug: scene.name for slug, scene in _DIALOGUES.items()}
-_LANGUAGES = {"en": "English", "bn": "Bengali", "hi": "Hindi"}
+
 Text = tuple[str, str, str]
 
 
@@ -405,7 +406,7 @@ def _local_response(scene: Scenario, lang: str, answer: str) -> dict:
             notes.append(_EXTEND)
         else:
             notes.append(_DETAIL)
-    language_index = {"en": 0, "bn": 1, "hi": 2}[lang]
+    language_index = {"bn": 1, "hi": 2}.get(lang, 0)
     return {
         "correction": corrected[:2000],
         "explanation": " ".join(item[language_index] for item in notes[:2]),
@@ -449,7 +450,7 @@ def respond(
         }
         try:
             result = provider.chat(
-                f"Role-play this situation in English. Explain grammar in {_LANGUAGES[lang]}. "
+                f"Role-play this situation in English. Explain grammar in {LANGUAGES[lang]}. "
                 "Keep the learner's meaning in one natural English correction. Mention a specific "
                 "correction or possible refinement. Teach one relevant English phrase. "
                 "Score 0 to 25 each for sentence structure, relevance, specific detail and grammar. "
