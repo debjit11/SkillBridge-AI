@@ -1,4 +1,15 @@
-# Three-minute demo
+# Day 2 demo · 90 seconds
+
+Use the Day 2 build with live mode enabled and enough remaining attempts. Use synthetic data.
+
+- **0–20 s** Choose Start learning, Python and Tamil. Complete the diagnostic, or use Explore demo for labeled sample history and switch to Tamil.
+- **20–40 s** Open Loops. Translate the English explanation with Mayura. Ask “What does range(3) produce?” and generate a lesson. Point out the English code in the Tamil explanation.
+- **40–65 s** Listen with Bulbul. Record an answer with Saaras or select Dictate before recording for cleaned text. Edit the transcript and send it for 105B feedback.
+- **65–90 s** Complete a scored exercise. Show the updated Skill DNA evidence and next recommendation. Refresh to show persistence.
+
+If live service is unavailable, demonstrate the labeled local exercise and state which live steps were skipped.
+
+## Optional three-minute interview demo
 
 **Scenario.** Ananya is preparing for a Data Scientist role. She understands machine learning terminology better when the explanation is in Bengali.
 
