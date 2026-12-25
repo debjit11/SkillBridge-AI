@@ -7,13 +7,13 @@ from pydantic import BaseModel, ConfigDict, Field, ValidationError
 
 from app.media import SKILLS
 from app.provider import Provider, ProviderError
+from app.schemas import LANGUAGES
 
-LANGUAGES = {"en": "English", "bn": "Bengali", "hi": "Hindi"}
 Text = tuple[str, str, str]
 
 
 def _translate(text: Text, lang: str) -> str:
-    return text[{"en": 0, "bn": 1, "hi": 2}[lang]]
+    return text[{"bn": 1, "hi": 2}.get(lang, 0)]
 
 
 class Cue(NamedTuple):
