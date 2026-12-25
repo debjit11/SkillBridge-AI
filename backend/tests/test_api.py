@@ -572,7 +572,9 @@ def test_reject_invalid_database_text(client):
     for name in ("bad\x00value", "bad\ud800value"):
         payload = json.dumps({**PROFILE, "name": name})
         response = client.put(
-            "/api/profile", content=payload, headers={"Content-Type": "application/json"}
+            "/api/profile",
+            content=payload,
+            headers={"Content-Type": "application/json"},
         )
         assert response.status_code == 422
     assert result(client.get("/api/profile")) is None
@@ -695,3 +697,42 @@ def test_mocked_chat_coaching_preserves_context_and_local_scoring(client, tmp_pa
     assert result(client.get("/api/health"))["used"] == 5
     assert len(prompts) == 5
     assert len(result(client.get("/api/history"))) == 3
+
+
+@pytest.mark.parametrize("lang", "bn hi ta te mr gu kn ml pa od".split())
+def test_regional_practice(client, tmp_path, lang):
+    onboard(client, language=lang)
+    result(client.get("/api/dashboard"))
+    result(client.get(f"/api/diagnostic?language={lang}"))
+    result(client.get(f"/api/lessons/loops?language={lang}"))
+    wav = silent_clip()
+
+    def handle(request):
+        if request.url.path == "/translate":
+            assert json.loads(request.content)["target_language_code"] == lang + "-IN"
+            return httpx.Response(200, json={"translated_text": "translated"})
+        if request.url.path == "/v2/dictate":
+            assert wav in request.content and (lang + "-IN").encode() in request.content
+            return httpx.Response(200, json={"text": "three"})
+        assert request.url.path == "/v2/chat/completions"
+        reply = dict(explanation="review", example="range(3)", next_step="Count?")
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(reply)}}]}
+        )
+
+    mock_sarvam(client, tmp_path, handle)
+    text = result(
+        client.post("/api/translate", json={"language": lang, "text": "Count"})
+    )
+    assert text["text"] == "translated"
+    voice = result(
+        client.post(
+            f"/api/speech/transcribe?language={lang}&dictate=true",
+            files={"file": ("answer.wav", wav, "audio/wav")},
+        )
+    )
+    data = dict(slug="loops", language=lang, task="Count?", answer=voice["transcript"])
+    assert (
+        result(client.post("/api/lessons/review", json=data))["explanation"] == "review"
+    )
+    assert not result(client.get("/api/dashboard"))["history"]
