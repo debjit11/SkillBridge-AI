@@ -100,6 +100,17 @@ class Speech(Input):
     text: Text
 
 
+class DocumentLesson(Input):
+    language: Language
+    slug: Label
+    text: str = Field(min_length=1, max_length=6000)
+
+
+class DocumentAnswer(Input):
+    token: str = Field(pattern=r"^[0-9a-f]{32}$")
+    choice: int = Field(ge=0, le=2)
+
+
 class Tutor(Input):
     language: Language
     slug: Label
