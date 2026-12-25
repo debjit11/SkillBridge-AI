@@ -15,6 +15,7 @@ import {
   Meter,
   Source,
 } from './shared'
+import {DocumentUpload} from './Documents'
 import { VoiceInput, Listen } from './Voice'
 import type { Config, Dialogue, Interview, Evaluation } from './types'
 
@@ -167,6 +168,11 @@ export function Configure() {
             </small>
           </>
         )}
+        <DocumentUpload onResume={v=>{
+          setCV(v)
+          const years=(v.experience || []).join(' ').match(/\b(\d{1,2})\+?\s+years?\b/i)
+          if(years)set(prev=>({...prev,experience:Number(years[1])>=5?'advanced':Number(years[1])>=2?'intermediate':'beginner'}))
+        }}/>
         {cv && (
           <details open>
             <summary>{t('Résumé preview', 'জীবনবৃত্তান্ত', 'रिज़्यूमे')}</summary>
