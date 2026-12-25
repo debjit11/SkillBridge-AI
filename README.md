@@ -145,19 +145,22 @@ Local progress lives in `runtime/learning.sqlite3` by default. The demo profile 
 
 ```mermaid
 flowchart TD
-  Browser["React / TypeScript / Vite"] --> API["FastAPI / Uvicorn"]
-  API --> Learning["Assessment, Skill DNA and revision"]
-  API --> Coach["Interview and workplace coaching"]
-  Learning --> SQL["Disposable SQLite practice databases"]
-  Learning --> DB["SQLAlchemy / SQLite locally or PostgreSQL on Render"]
+  UI["React / TypeScript / Vite"] --> API["FastAPI / Uvicorn"]
+  API --> Learning["Assessments, Skill DNA and revision"]
+  Learning --> SQL["Disposable SQLite practice datasets"]
+  Learning --> DB["SQLAlchemy: SQLite locally, PostgreSQL on Render"]
+  API --> Coach["Interviews and workplace coaching"]
   Coach --> DB
-  API -->|local only| PDF["PyMuPDF worker"]
-  PDF -->|allowlisted skills| Coach
-  API --> Voice["Speech and tutoring"]
-  Voice --> Adapter["Optional Sarvam REST adapter"]
-  Coach --> Adapter
-  Adapter -->|only when enabled| Cloud["Chat / Saaras / Bulbul / Mayura / Dictate / Document AI"]
-  Adapter -->|usage counts| DB
+  API -->|local résumé| PDF["PyMuPDF worker"]
+  PDF -->|recognized skills| Coach
+  API -->|cloud upload with consent| Parse["Sarvam Document AI: submit, poll, read text"]
+  Parse -->|résumé skills and experience| Coach
+  Parse -->|study text preview| Lesson["Document lesson and quiz via Sarvam 105B"]
+  Lesson -->|scored answer on a relevant concept| Learning
+  API --> Tutor["Sarvam 105B tutoring and review"]
+  Coach -->|question generation and feedback| Tutor
+  API --> Speech["Saaras transcription, Dictate cleanup, Bulbul narration"]
+  API --> Translate["Mayura translation"]
 ```
 
 The interface uses React Router, TanStack Query, Tailwind CSS, custom SVG and CSS, Framer Motion, Lucide and Recharts. Fonts ship locally. Python services use Pydantic, SQLAlchemy, PyMuPDF, HTTPX, FastAPI and Uvicorn. [Architecture and scoring](ARCHITECTURE.md) and [API reference](API_DOCUMENTATION.md) explain the contracts.
