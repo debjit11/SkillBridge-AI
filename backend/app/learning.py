@@ -310,7 +310,7 @@ def dashboard(session: Session, user: m.User) -> dict:
         concepts[slug] = {
             "slug": slug,
             "course": item["course"],
-            "title": item["title"][p["language"]],
+            "title": item["title"].get(p["language"], item["title"]["en"]),
             "requires": item["requires"],
             "score": score,
             "status": "locked" if locked else adaptive.status(score),
