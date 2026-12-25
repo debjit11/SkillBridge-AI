@@ -61,7 +61,15 @@ Some secondary labels, question text and technical terms remain in English. For 
 
 *Sample learner · The revision center brings due reviews, weak topics and flashcards together.*
 
-## Five Sarvam integrations
+## Document-to-learning
+
+In a skill lesson, open **Learn from a document**, choose the document language and select a PDF (up to 10 pages), JPEG or PNG scan, up to 3 MB. Review the cloud consent prompt before extraction. Preview the extracted text, then generate a summary, explanation and multiple-choice question in your learning language. Listen with Bulbul or choose English for bilingual study and translate the summary with Mayura. Answering a question tied to the selected concept records practice evidence in Skill DNA.
+
+In interview setup, cloud résumé extraction is optional. Review recognized skills, experience and interview level before starting. Local installations also support the original local PDF parser. SkillBridge forwards the original file to Sarvam only through the cloud upload control. Extracted study text is limited to 6,000 characters. Quiz sessions expire after 15 minutes or a server restart. The app does not archive uploaded files. Sarvam processes cloud uploads under its own retention terms.
+
+A live one-page PDF yielded “A Python loop repeats a task. range(3) produces 0, 1, 2.” The local app used that text with live 105B to generate and score a question. The document feature is in the local build pending deployment.
+
+## Six Sarvam integrations
 
 | Service | Role in SkillBridge |
 |---|---|
@@ -69,6 +77,7 @@ Some secondary labels, question text and technical terms remain in English. For 
 | [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes short voice answers into editable text. |
 | [Bulbul v3](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Narrates lessons, interview questions and feedback. |
 | [Mayura v1](https://docs.sarvam.ai/api-reference/text/translate-text) | Translates English lessons, feedback and optional English speech transcripts, up to 1,000 characters per request. |
+| [Document AI Parse](https://docs.sarvam.ai/api-reference/doc-ai/job/parse) | Reads text blocks from study documents and scanned notes through an asynchronous job. Requires a backend subscription key and available credits. [Parse pricing](https://docs.sarvam.ai/api/getting-started/pricing) starts at ₹0.50 per page on the entry tier. |
 | [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Produces cleaned-up text from a recording when the learner opts in. |
 
 ## AI Skill DNA and adaptive learning
@@ -128,7 +137,7 @@ Set `SARVAM_LIVE=true` and add your key to `SARVAM_API_KEY` in that file. Keep i
 
 ### Storage and privacy
 
-Local progress lives in `runtime/learning.sqlite3` by default. The demo profile has separate evidence. The hosted app uses PostgreSQL and a secure browser cookie. Clearing the cookie can remove access to your profile. Résumé upload is local-only. Live requests send relevant text or audio to Sarvam. Use sample data for demonstrations.
+Local progress lives in `runtime/learning.sqlite3` by default. The demo profile has separate evidence. The hosted app uses PostgreSQL and a secure browser cookie. Clearing the cookie can remove access to your profile. The local résumé parser runs on localhost. Cloud extraction requires explicit consent. Live requests send relevant text or audio to Sarvam. Use sample data for demonstrations.
 
 [Security review](SECURITY_REVIEW.md) · [API reference](API_DOCUMENTATION.md) · [Day 2 checks](DAY_2_PROGRESS.md)
 
@@ -147,7 +156,7 @@ flowchart TD
   API --> Voice["Speech and tutoring"]
   Voice --> Adapter["Optional Sarvam REST adapter"]
   Coach --> Adapter
-  Adapter -->|only when enabled| Cloud["Chat / Saaras / Bulbul / Mayura / Dictate"]
+  Adapter -->|only when enabled| Cloud["Chat / Saaras / Bulbul / Mayura / Dictate / Document AI"]
   Adapter -->|usage counts| DB
 ```
 
