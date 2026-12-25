@@ -22,7 +22,8 @@ import {
   route,
   reason,
 } from './shared'
-import { VoiceInput, Listen } from './Voice'
+import { useQuery } from '@tanstack/react-query'
+import { VoiceInput, Listen, translateEnglish } from './Voice'
 import type { Concept, Task, Result, Lesson } from './types'
 
 export function Academy() {
@@ -304,25 +305,8 @@ function LessonBody({
                   ? t('Reference', 'উদাহরণ', 'उदाहरण')
                   : t('Learning objective', 'শেখার লক্ষ্য', 'सीखने का लक्ष्य')}
               </span>
-              <Listen
-                text={[data.objective, data.explanation, data.analogy].join(
-                  ' ',
-                )}
-              />
             </div>
-            <h2>{data.objective}</h2>
-            <p>{data.explanation}</p>
-            {!['en', 'bn', 'hi'].includes(lang) && (
-              <small>
-                Local material is in English. Use Sarvam for a lesson in your
-                selected language.
-              </small>
-            )}
-            <Translate key={lang + data.explanation} text={data.explanation} />
-            <div className="note">
-              <Lightbulb size={20} />
-              {data.analogy}
-            </div>
+            <LessonText data={data} />
             <pre>{data.example}</pre>
           </article>
           <Tutor key={lang + c.slug} concept={c} lesson={data} />
@@ -363,6 +347,72 @@ function LessonBody({
     </div>
   )
 }
+function LessonText({ data }: { data: Lesson }) {
+  const { lang, health } = useUI()
+  const regional = !['en', 'bn', 'hi'].includes(lang)
+  const original = [data.objective, data.explanation, data.analogy].join(' ')
+  const source = original.length <= 1000 ? original : data.explanation
+  const translation = useQuery({
+    queryKey: ['lessonTranslation', lang, source],
+    queryFn: () => translateEnglish(source, lang),
+    enabled: regional && health.live && health.used < health.limit,
+    staleTime: Infinity,
+    retry: false,
+    retryOnMount: false,
+    refetchOnWindowFocus: false,
+    refetchOnReconnect: false,
+  })
+  const local = (
+    <>
+      <h2>{data.objective}</h2>
+      <p>{data.explanation}</p>
+      <div className="note">
+        <Lightbulb size={20} />
+        {data.analogy}
+      </div>
+    </>
+  )
+  if (!regional)
+    return (
+      <>
+        <Listen text={original} />
+        {local}
+      </>
+    )
+  if (translation.data)
+    return (
+      <>
+        <p className="multiline">{translation.data}</p>
+        <Listen text={translation.data} />
+        <details>
+          <summary>English original</summary>
+          {local}
+        </details>
+      </>
+    )
+  return (
+    <>
+      <small role="status">
+        {translation.isFetching
+          ? 'Translating lesson…'
+          : translation.error?.message ||
+            'Translation needs live Sarvam and available requests. Showing English.'}
+      </small>
+      {translation.isError &&
+        !translation.isFetching &&
+        health.used < health.limit && (
+          <button
+            className="btn outline"
+            onClick={() => void translation.refetch()}
+          >
+            Retry translation
+          </button>
+        )}
+      {local}
+    </>
+  )
+}
+
 function Translate({ text }: { text: string }) {
   const { health, lang } = useUI()
   const { run, busy } = useAction()
@@ -382,11 +432,7 @@ function Translate({ text }: { text: string }) {
       disabled={busy || health.used >= health.limit}
       onClick={() =>
         run(async () => {
-          const result = await api<{ text: string }>('translate', {
-            text,
-            language: lang,
-          }).finally(() => client.invalidateQueries({ queryKey: ['health'] }))
-          setTranslated(result.text)
+          setTranslated(await translateEnglish(text, lang))
         })
       }
     >
@@ -627,7 +673,10 @@ export function Exercise({
             ? t('Practical exercise', 'অনুশীলন', 'अभ्यास')
             : t('Knowledge check', 'জ্ঞান যাচাই', 'ज्ञान की जाँच')}
         </span>
-        <Listen text={task.prompt} />
+        <Listen
+          text={task.prompt}
+          englishSource={!['en', 'bn', 'hi'].includes(lang)}
+        />
       </div>
       <h3 className="multiline">{task.prompt}</h3>
       {task.options.length ? (
