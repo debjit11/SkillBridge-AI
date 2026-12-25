@@ -127,7 +127,7 @@ def _sections(text: str) -> dict[str, list[str]]:
     return result
 
 
-def _pdf_worker(data: bytes) -> str:
+def _pdf_worker(data: bytes, validate_only: bool = False) -> str:
     """Run PyMuPDF only in a short-lived interpreter, never in a web worker."""
     import pymupdf
 
@@ -142,6 +142,8 @@ def _pdf_worker(data: bytes) -> str:
             or doc.xref_length() > 5000
         ):
             raise ValueError(_INVALID_PDF)
+        if validate_only:
+            return ""
         text = ""
         for page in doc:
             text += page.get_text("text") + "\n"
@@ -152,7 +154,7 @@ def _pdf_worker(data: bytes) -> str:
     return text
 
 
-def extract_resume(data: bytes) -> dict[str, list[str]]:
+def _read_pdf(data: bytes, validate_only: bool = False) -> str:
     if (
         len(data) > MAX_PDF_BYTES
         or not data.startswith(b"%PDF-")
@@ -165,7 +167,12 @@ def extract_resume(data: bytes) -> dict[str, list[str]]:
         # Trusted executable and script only. No file names or PDF content in
         # the command line, temporary files, error messages or environment.
         run = subprocess.run(
-            [sys.executable, "-I", str(Path(__file__).resolve())],
+            [
+                sys.executable,
+                "-I",
+                str(Path(__file__).resolve()),
+                "validate" if validate_only else "extract",
+            ],
             input=data,
             stdout=subprocess.PIPE,
             stderr=subprocess.DEVNULL,
@@ -181,15 +188,25 @@ def extract_resume(data: bytes) -> dict[str, list[str]]:
         text = json.loads(run.stdout)
         if not isinstance(text, str) or len(text) > _MAX_TEXT:
             raise ValueError(_INVALID_PDF)
-        return _sections(text)
+        return text
     except (OSError, subprocess.SubprocessError, ValueError):
         raise ValueError(_INVALID_PDF) from None
     finally:
         _PDF_SLOT.release()
 
 
+def validate_pdf(data: bytes) -> None:
+    _read_pdf(data, validate_only=True)
+
+
+def extract_resume(data: bytes) -> dict[str, list[str]]:
+    return _sections(_read_pdf(data))
+
+
 if __name__ == "__main__":
     raw = sys.stdin.buffer.read(MAX_PDF_BYTES + 1)
     if len(raw) > MAX_PDF_BYTES:
         raise SystemExit(1)
-    sys.stdout.buffer.write(json.dumps(_pdf_worker(raw)).encode())
+    sys.stdout.buffer.write(
+        json.dumps(_pdf_worker(raw, sys.argv[1:] == ["validate"])).encode()
+    )
