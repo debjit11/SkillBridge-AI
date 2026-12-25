@@ -1,4 +1,17 @@
-export type Lang = 'en' | 'bn' | 'hi'
+export const languageNames = {
+  en: 'English',
+  bn: 'বাংলা',
+  hi: 'हिन्दी',
+  ta: 'தமிழ்',
+  te: 'తెలుగు',
+  mr: 'मराठी',
+  gu: 'ગુજરાતી',
+  kn: 'ಕನ್ನಡ',
+  ml: 'മലയാളം',
+  pa: 'ਪੰਜਾਬੀ',
+  od: 'ଓଡ଼ିଆ',
+}
+export type Lang = keyof typeof languageNames
 export type Track = 'python' | 'sql' | 'ml'
 export type Experience = 'beginner' | 'intermediate' | 'advanced'
 export interface Settings {
