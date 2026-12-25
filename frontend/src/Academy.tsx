@@ -23,6 +23,7 @@ import {
   reason,
 } from './shared'
 import { useQuery } from '@tanstack/react-query'
+import { DocumentStudy } from './Documents'
 import { VoiceInput, Listen, translateEnglish } from './Voice'
 import type { Concept, Task, Result, Lesson } from './types'
 
@@ -309,6 +310,7 @@ function LessonBody({
             <LessonText data={data} />
             <pre>{data.example}</pre>
           </article>
+          <DocumentStudy key={lang+c.slug} slug={c.slug}/>
           <Tutor key={lang + c.slug} concept={c} lesson={data} />
         </div>
         <div className="stack" key={lang + level + ':' + attempt}>
