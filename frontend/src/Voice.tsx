@@ -1,6 +1,6 @@
 import { useRef, useEffect, useState } from 'react'
 import { Volume2, Pause, Mic, Square, RotateCcw } from 'lucide-react'
-import type { Lang } from './types'
+import { languageNames, type Lang } from './types'
 import { useAction, useUI } from './shared'
 import { api, client } from './api'
 
@@ -42,7 +42,25 @@ export async function wav(blob: Blob): Promise<Blob> {
   )
   return new Blob([data], { type: 'audio/wav' })
 }
-export function Listen({ text, language }: { text: string; language?: Lang }) {
+export async function translateEnglish(text: string, language: Lang) {
+  if (text.length > 1000)
+    throw Error('Translation needs 1,000 characters or fewer.')
+  const result = await api<{ text: string }>('translate', {
+    text,
+    language,
+  }).finally(() => client.invalidateQueries({ queryKey: ['health'] }))
+  return result.text
+}
+
+export function Listen({
+  text,
+  language,
+  englishSource = false,
+}: {
+  text: string
+  language?: Lang
+  englishSource?: boolean
+}) {
   const { health, lang, t } = useUI(),
     { run, busy } = useAction()
   const [playing, setPlaying] = useState(false),
@@ -59,7 +77,7 @@ export function Listen({ text, language }: { text: string; language?: Lang }) {
       if (audio.current) URL.revokeObjectURL(audio.current.src)
       audio.current = null
     }
-  }, [text, code])
+  }, [text, code, englishSource])
   if (!health.live || (health.used >= health.limit && !audio.current))
     return null
   function toggle() {
@@ -71,8 +89,13 @@ export function Listen({ text, language }: { text: string; language?: Lang }) {
       }
       if (!audio.current) {
         const version = generation.current
+        const spoken =
+          englishSource && code !== 'en'
+            ? await translateEnglish(text, code)
+            : text
+        if (version !== generation.current) return
         const blob = await api<Blob>('speech/speak', {
-          text: text.slice(0, 2000),
+          text: spoken.slice(0, 2000),
           language: code,
         }).finally(() => {
           void client.invalidateQueries({ queryKey: ['health'] })
@@ -119,15 +142,21 @@ export function VoiceInput({
 }) {
   const { health, lang, t, notify } = useUI(),
     { run, busy } = useAction()
+  const [fromEnglish, setFromEnglish] = useState(false)
   const [dictate, setDictate] = useState(false)
   const [seconds, setSeconds] = useState(-1)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number>(0),
     active = useRef(true)
-  const langCode = language || lang
+  const target = language || lang
+  const translate = target !== 'en' && fromEnglish
+  const langCode = translate ? 'en' : target
+  const session = useRef(0)
   useEffect(() => {
     active.current = true
+    setSeconds(-1)
     return () => {
+      session.current++
       active.current = false
       clearInterval(timer.current)
       const r = recorder.current
@@ -136,7 +165,7 @@ export function VoiceInput({
         r.stream.getTracks().forEach((a) => a.stop())
       }
     }
-  }, [])
+  }, [target])
   function stop() {
     if (recorder.current?.state === 'recording') recorder.current.stop()
     clearInterval(timer.current)
@@ -146,9 +175,10 @@ export function VoiceInput({
     run(async () => {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
         throw Error('Recording unavailable. Use the text field.')
+      const id = session.current
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const release = () => stream.getTracks().forEach((a) => a.stop())
-      if (!active.current) {
+      if (!active.current || id !== session.current) {
         release()
         return
       }
@@ -165,7 +195,7 @@ export function VoiceInput({
           clearInterval(timer.current)
           setSeconds(-1)
           release()
-          if (!active.current) return
+          if (!active.current || id !== session.current) return
           run(async () => {
             const form = new FormData()
             form.append(
@@ -181,8 +211,17 @@ export function VoiceInput({
             ).finally(() => {
               void client.invalidateQueries({ queryKey: ['health'] })
             })
-            if (active.current)
-              change((value + ' ' + transcript).trim().slice(0, 2000))
+            if (!active.current || id !== session.current) return
+            const append = (words: string) =>
+              change((value + ' ' + words).trim().slice(0, 2000))
+            if (!translate) return append(transcript)
+            try {
+              const translated = await translateEnglish(transcript, target)
+              if (active.current && id === session.current) append(translated)
+            } catch (error) {
+              if (active.current && id === session.current) append(transcript)
+              throw error
+            }
           })
         }
         r.start()
@@ -232,6 +271,18 @@ export function VoiceInput({
               </>
             )}
           </button>
+          <small>Speak · {languageNames[langCode]}</small>
+          {target !== 'en' && (
+            <label>
+              <input
+                type="checkbox"
+                disabled={busy || seconds >= 0}
+                checked={fromEnglish}
+                onChange={(e) => setFromEnglish(e.target.checked)}
+              />
+              Translate English speech → {languageNames[target]} (2 requests)
+            </label>
+          )}
           <label>
             <input
               type="checkbox"
