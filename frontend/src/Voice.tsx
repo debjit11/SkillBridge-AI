@@ -97,7 +97,7 @@ export function Listen({ text, language }: { text: string; language?: Lang }) {
     >
       {playing ? <Pause /> : ended ? <RotateCcw /> : <Volume2 />}
       {busy
-        ? '…'
+        ? 'Preparing audio…'
         : playing
           ? t('Pause', 'থামান', 'रोकें')
           : ended
@@ -119,6 +119,7 @@ export function VoiceInput({
 }) {
   const { health, lang, t, notify } = useUI(),
     { run, busy } = useAction()
+  const [dictate, setDictate] = useState(false)
   const [seconds, setSeconds] = useState(-1)
   const recorder = useRef<MediaRecorder | null>(null)
   const timer = useRef<number>(0),
@@ -173,7 +174,9 @@ export function VoiceInput({
               'answer.wav',
             )
             const { transcript } = await api<{ transcript: string }>(
-              'speech/transcribe?language=' + langCode,
+              'speech/transcribe?language=' +
+                langCode +
+                (dictate ? '&dictate=true' : ''),
               form,
             ).finally(() => {
               void client.invalidateQueries({ queryKey: ['health'] })
@@ -218,10 +221,10 @@ export function VoiceInput({
             {seconds >= 0 ? (
               <>
                 <Square />
-                {seconds}s · {t('Stop', 'থামান', 'रोकें')}
+                Recording {seconds}s · {t('Stop', 'থামান', 'रोकें')}
               </>
             ) : busy ? (
-              '…'
+              'Processing voice…'
             ) : (
               <>
                 <Mic />
@@ -229,6 +232,15 @@ export function VoiceInput({
               </>
             )}
           </button>
+          <label>
+            <input
+              type="checkbox"
+              checked={dictate}
+              disabled={busy || seconds >= 0}
+              onChange={(e) => setDictate(e.target.checked)}
+            />{' '}
+            Dictate · clean up spoken text
+          </label>
           <small>
             {t(
               'Up to 29s sent to Sarvam. Edit before submitting.',
