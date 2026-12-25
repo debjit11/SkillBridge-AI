@@ -2,6 +2,18 @@
 
 **Learn without language barriers.** A multilingual learning platform for Indian students and job seekers, built for the *Learn a New Skill* track of the Sarvam AI Year-End Hackathon 2026.
 
+[Open the public app](https://skillbridge-ai-6pjp.onrender.com/) · SoloNeuron · [Day 2 checks](DAY_2_PROGRESS.md)
+
+### Try one lesson
+
+The public URL serves the earlier build until a redeploy. For Day 2 run `setup.bat` then `start.bat` on Windows. Live features require the backend settings below.
+
+1. Choose **Start learning**, Python and Tamil, then finish the three diagnostic questions. **Explore demo** opens a separate sample profile without registration.
+2. Open a lesson and choose **Generate explanation**. For Loops, try “Explain range(3)”. Listen, then type or record an answer to the generated question. Review the transcript before sending it for feedback.
+3. Complete **Scored practice**. Check AI Skill DNA and the next recommendation, then reload in the same browser. AI feedback is coaching. Only the existing graded activities change mastery.
+
+English, Hindi and Bengali have local content. Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia use English local material with optional AI lessons, interview coaching, speech and Mayura translation. All ten regional codes passed mocked API checks. Live checks covered Tamil tutoring, review and speech plus Bengali translation only. Programming terms are requested in English.
+
 ## Problem
 
 An interview can expose a missing concept without telling a learner how to fix it.
@@ -93,7 +105,7 @@ flowchart TD
   API --> Voice["Speech and tutoring"]
   Voice --> Adapter["Optional Sarvam REST adapter"]
   Coach --> Adapter
-  Adapter -->|only when enabled| Cloud["Chat / Saaras / Bulbul"]
+  Adapter -->|only when enabled| Cloud["Chat / Saaras / Bulbul / Mayura / Dictate"]
   Adapter -->|usage counts| DB
 ```
 
@@ -124,6 +136,8 @@ Keep `.env.example` blank in the key field. Supply `SARVAM_API_KEY` only in `.en
 
 - [Sarvam chat v2](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) uses `sarvam-105b-conversations` for short tutor replies with a [strict JSON schema](https://docs.sarvam.ai/api/token-factory/chat-completions). Interview and role-play coaching use `sarvam-105b` with JSON mode and low reasoning effort. Both paths validate responses with Pydantic and cap output at 1,200 tokens.
 - If the tutor cannot obtain a complete, valid answer, it displays the error alongside a labeled local study guide. The usage counter includes failed attempts. The limit resets at midnight IST. Refresh the page after the reset. Restart the server to load changes made to `.env`.
+- [Mayura](https://docs.sarvam.ai/api-reference/text/translate-text) translates English lesson explanations and scored feedback up to 1,000 characters on demand for the eight English-fallback languages. The original stays visible.
+- [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) optionally cleans up a recording instead of using the default transcript. Check technical terms before submission. Only select it for speech you want processed by Sarvam.
 - [Saaras REST](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) uses `saaras:v4` for editable transcription. The browser converts recordings to 16 kHz mono PCM WAV. Recording stops at 29 seconds. The server accepts at most 30 seconds.
 - [Bulbul REST](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) uses `bulbul:v3` and 16 kHz WAV. The [voice guide](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v3-best-practices) informs English `en-IN` / Ishita, Bengali `bn-IN` / Roopa and Hindi `hi-IN` / Priya.
 
@@ -157,4 +171,4 @@ Local phrase checks can miss paraphrases or negation. Practice scores have no hi
 
 Use the included render.yaml Blueprint and set DATABASE_URL to a Neon PostgreSQL connection string with TLS enabled. The app is open to anyone with the URL. A browser cookie keeps each learner’s progress separate. Returning in a different browser or clearing cookies starts a new profile.
 
-The deployment starts with empty learner data and live Sarvam disabled. PDF upload is local-only. Never upload your local .env, runtime folder or SQLite database. The local Windows launcher still defaults to SQLite.
+The Blueprint defaults to live Sarvam disabled. For live operation set SARVAM_LIVE=true, SARVAM_API_KEY as a secret and SARVAM_DAILY_LIMIT in Render. Keep the existing DATABASE_URL. PDF upload is local-only. Never upload your local .env, runtime folder or SQLite database. The local Windows launcher still defaults to SQLite.
