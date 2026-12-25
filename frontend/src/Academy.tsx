@@ -312,6 +312,13 @@ function LessonBody({
             </div>
             <h2>{data.objective}</h2>
             <p>{data.explanation}</p>
+            {!['en', 'bn', 'hi'].includes(lang) && (
+              <small>
+                Local material is in English. Use Sarvam for a lesson in your
+                selected language.
+              </small>
+            )}
+            <Translate key={lang + data.explanation} text={data.explanation} />
             <div className="note">
               <Lightbulb size={20} />
               {data.analogy}
@@ -321,6 +328,7 @@ function LessonBody({
           <Tutor key={lang + c.slug} concept={c} lesson={data} />
         </div>
         <div className="stack" key={lang + level + ':' + attempt}>
+          <h3 id="scored-practice">Scored practice · Skill DNA</h3>
           <Exercise
             slug={c.slug}
             part="practice"
@@ -355,6 +363,94 @@ function LessonBody({
     </div>
   )
 }
+function Translate({ text }: { text: string }) {
+  const { health, lang } = useUI()
+  const { run, busy } = useAction()
+  const [translated, setTranslated] = useState('')
+  if (!health.live || ['en', 'bn', 'hi'].includes(lang) || text.length > 1000)
+    return null
+  if (translated)
+    return (
+      <div className="note">
+        <p>{translated}</p>
+        <Listen text={translated} />
+      </div>
+    )
+  return (
+    <button
+      className="btn small outline"
+      disabled={busy || health.used >= health.limit}
+      onClick={() =>
+        run(async () => {
+          const result = await api<{ text: string }>('translate', {
+            text,
+            language: lang,
+          }).finally(() => client.invalidateQueries({ queryKey: ['health'] }))
+          setTranslated(result.text)
+        })
+      }
+    >
+      {busy ? 'Translating…' : 'Translate from English · Mayura'}
+    </button>
+  )
+}
+
+function Review({ slug, task }: { slug: string; task: string }) {
+  const { lang, health } = useUI()
+  const { run, busy } = useAction()
+  const [answer, setAnswer] = useState('')
+  const [feedback, setFeedback] = useState<{
+    explanation: string
+    example: string
+    next_step: string
+  }>()
+  return (
+    <div className="stack tight ai-practice">
+      <b>AI practice</b>
+      <p>{task}</p>
+      <VoiceInput
+        value={answer}
+        change={(v) => {
+          setAnswer(v)
+          setFeedback(undefined)
+        }}
+      />
+      <button
+        className="btn"
+        disabled={busy || !answer.trim() || health.used >= health.limit}
+        onClick={() =>
+          run(async () => {
+            setFeedback(
+              await api<NonNullable<typeof feedback>>('lessons/review', {
+                slug,
+                task,
+                answer,
+                language: lang,
+              }).finally(() =>
+                client.invalidateQueries({ queryKey: ['health'] }),
+              ),
+            )
+          })
+        }
+      >
+        {busy ? 'Reviewing…' : 'Send answer to Sarvam for feedback'}
+      </button>
+      {feedback && (
+        <div role="status">
+          <p>{feedback.explanation}</p>
+          <Listen text={feedback.explanation} />
+          <pre>{feedback.example}</pre>
+          <p>{feedback.next_step}</p>
+        </div>
+      )}
+      <small>
+        Complete the <a href="#scored-practice">scored exercise</a> in this
+        lesson to update Skill DNA and your next recommendation.
+      </small>
+    </div>
+  )
+}
+
 function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
   const { health, t, lang } = useUI(),
     { run, busy } = useAction()
@@ -484,8 +580,8 @@ function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
           <b>{t('Sarvam answer', 'Sarvam-এর উত্তর', 'Sarvam का जवाब')}</b>
           <p className="multiline">{reply.explanation}</p>
           <pre>{reply.example}</pre>
-          <p>{reply.next_step}</p>
           <Listen text={reply.explanation} />
+          <Review slug={concept.slug} task={reply.next_step} />
         </div>
       )}
     </div>
@@ -573,6 +669,7 @@ export function Exercise({
           <p>
             {t('Mastery', 'দক্ষতা', 'दक्षता')} · {result.mastery}%
           </p>
+          <Translate key={lang + result.feedback} text={result.feedback} />
           {!!result.columns.length && (
             <div className="table-wrap">
               <table>
