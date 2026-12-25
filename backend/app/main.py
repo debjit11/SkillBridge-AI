@@ -330,6 +330,27 @@ def create_app(settings: Settings | None = None):
     ) -> dict:
         return learning.get_lesson(db, slug, language, level)
 
+    @app.post("/api/translate")
+    def translate(data: s.Translation, ai: AI) -> dict[str, str]:
+        if data.language == "en" or not data.text.strip():
+            raise HTTPException(422, "Choose a regional language and English text.")
+        return {"text": ai.translate(data.text, data.language)}
+
+    @app.post("/api/lessons/review")
+    def review(data: s.Review, ai: AI) -> s.Teaching:
+        if data.slug not in CONCEPTS:
+            raise HTTPException(404, "Unknown lesson.")
+        return ai.chat(
+            f"Review this practice answer in {s.LANGUAGES[data.language]}. "
+            "In explanation identify a strength and correct any error. Give a short "
+            "worked example in example and one follow-up question in next_step. "
+            "Never execute code or assign scores. Use one short string per field.",
+            data.model_dump(),
+            s.Teaching,
+            cache=False,
+            structured_lesson=True,
+        )
+
     @app.post("/api/lessons/generate")
     def tutor(db: DB, user: User, data: s.Tutor, ai: AI) -> s.Teaching:
         if data.slug not in CONCEPTS:
@@ -340,9 +361,10 @@ def create_app(settings: Settings | None = None):
         base = lesson(data.slug, data.language, topic["level"])
         return ai.chat(
             "Answer the student's question directly in the requested language. "
+            f"Write in {s.LANGUAGES[data.language]}. "
             "For an empty query, explain the lesson objective. Write a short "
             "explanation (2–4 sentences), a concrete example with its expected "
-            "result, and one practice task in next_step. Each field must be a "
+            "result, and one answerable assessment question in next_step. Each field must be a "
             "nonempty string. Keep technical terms intact. Do not run code.",
             {
                 **data.model_dump(),
@@ -396,7 +418,9 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(422, str(exc)) from None
 
     @app.post("/api/speech/transcribe")
-    def transcribe(file: UploadFile, language: s.Language, ai: AI) -> dict[str, str]:
+    def transcribe(
+        file: UploadFile, language: s.Language, ai: AI, dictate: bool = False
+    ) -> dict[str, str]:
         if file.content_type not in ("audio/wav", "audio/x-wav"):
             raise HTTPException(415, "Choose a WAV recording.")
         raw = file.file.read(960045)
@@ -404,7 +428,11 @@ def create_app(settings: Settings | None = None):
             media.validate_wav(raw)
         except ValueError as exc:
             raise HTTPException(422, str(exc)) from None
-        return {"transcript": ai.transcribe(raw, language)}
+        return {
+            "transcript": ai.transcribe(raw, language, True)
+            if dictate
+            else ai.transcribe(raw, language)
+        }
 
     @app.post("/api/speech/speak", response_class=Response)
     def speak(data: s.Speech, ai: AI):
