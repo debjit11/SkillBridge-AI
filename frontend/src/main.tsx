@@ -66,6 +66,7 @@ import '@fontsource/noto-sans-bengali/bengali-400.css'
 import '@fontsource/noto-sans-bengali/bengali-700.css'
 import '@fontsource/noto-sans-devanagari/devanagari-400.css'
 import '@fontsource/noto-sans-devanagari/devanagari-700.css'
+import { regional } from './regional'
 import './styles.css'
 import './plain.css'
 
@@ -256,7 +257,7 @@ function App() {
         lang,
         change,
         notify,
-        t: (a, b, c) => (lang === 'hi' ? c : lang === 'bn' ? b : a),
+        t: (a, b, c) => (lang === 'hi' ? c : lang === 'bn' ? b : regional(lang, a)),
       }}
     >
       <a className="skip" href="#main">
