@@ -10,10 +10,11 @@ import {
   AlertCircle,
   LoaderCircle,
 } from 'lucide-react'
+import { languageNames as languages } from './types'
 import type { Health, Lang, Settings, Profile, Dashboard } from './types'
 
 export type T = (en: string, bn: string, hi: string) => string
-export const languages = { en: 'English', bn: 'বাংলা', hi: 'हिन्दी' }
+export { languages }
 export const tracks = { python: 'Python', sql: 'SQL', ml: 'Machine Learning' }
 export const UI = createContext<{
   t: T
