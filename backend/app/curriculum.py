@@ -7,6 +7,7 @@ from .content_base import Task, Unit, local, tr
 from .content_ml import ML
 from .content_python import PYTHON
 from .content_sql import SQL
+from .schemas import LANGUAGES, local_language
 from .sql_lab import evaluate
 
 COURSES = {
@@ -53,7 +54,7 @@ CONCEPTS = {
 
 
 def _unit(slug: str, lang: str, level: int) -> Unit:
-    if level not in (1, 2, 3) or lang not in ("en", "bn", "hi"):
+    if level not in (1, 2, 3) or lang not in LANGUAGES:
         raise ValueError("Unsupported language or level")
     return _CATALOG[CONCEPTS[slug]["course"]][slug]
 
@@ -75,6 +76,7 @@ def _question(task: Task, lang: str, hint: str) -> dict:
 
 def lesson(slug: str, lang: str, level: int) -> dict:
     unit = _unit(slug, lang, level)
+    lang = local_language(lang)
     return {
         "objective": unit.objective[lang],
         "explanation": unit.explanation[lang],
@@ -89,6 +91,7 @@ def grade(
     slug: str, lang: str, level: int, part: Literal["practice", "quiz"], answer: str
 ) -> dict:
     unit = _unit(slug, lang, level)
+    lang = local_language(lang)
     task = {"practice": unit.practice, "quiz": unit.quiz}[part][level - 1]
     solution = local(task.answer, lang)
     if task.kind == "sql":
