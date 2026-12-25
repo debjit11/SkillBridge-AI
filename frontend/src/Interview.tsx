@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Mic2, UploadCloud, ArrowRight, Send } from 'lucide-react'
 import { api, useGet, uid, refresh, client, demo } from './api'
@@ -51,6 +51,9 @@ export function Configure() {
     kind: 'technical',
     skills: [],
   })
+  useEffect(() => {
+    set((previous) => ({ ...previous, language: lang }))
+  }, [lang])
   function choice(
     k: keyof Config,
     label: string,
@@ -142,26 +145,28 @@ export function Configure() {
             5: '5',
           })}
         </div>
-        {['localhost', '127.0.0.1'].includes(location.hostname) && <>
-        <label className="upload">
-          <UploadCloud />
-          {t('Optional résumé', 'ঐচ্ছিক জীবনবৃত্তান্ত', 'वैकल्पिक रिज़्यूमे')} · PDF ≤ 3
-          MB
-          <input
-            type="file"
-            disabled={busy}
-            accept=".pdf,application/pdf"
-            onChange={(e) => upload(e.target.files?.[0])}
-          />
-        </label>
-        <small>
-          {t(
-            'Your PDF stays local. Only recognized skills inform interview questions.',
-            'PDF স্থানীয় থাকে। শুধু চেনা দক্ষতা নিয়ে প্রশ্ন হবে।',
-            'PDF स्थानीय रहेगी। सिर्फ पहचाने गए कौशल से प्रश्न बनेंगे।',
-          )}
-        </small>
-        </>}
+        {['localhost', '127.0.0.1'].includes(location.hostname) && (
+          <>
+            <label className="upload">
+              <UploadCloud />
+              {t('Optional résumé', 'ঐচ্ছিক জীবনবৃত্তান্ত', 'वैकल्पिक रिज़्यूमे')} · PDF ≤
+              3 MB
+              <input
+                type="file"
+                disabled={busy}
+                accept=".pdf,application/pdf"
+                onChange={(e) => upload(e.target.files?.[0])}
+              />
+            </label>
+            <small>
+              {t(
+                'Your PDF stays local. Only recognized skills inform interview questions.',
+                'PDF স্থানীয় থাকে। শুধু চেনা দক্ষতা নিয়ে প্রশ্ন হবে।',
+                'PDF स्थानीय रहेगी। सिर्फ पहचाने गए कौशल से प्रश्न बनेंगे।',
+              )}
+            </small>
+          </>
+        )}
         {cv && (
           <details open>
             <summary>{t('Résumé preview', 'জীবনবৃত্তান্ত', 'रिज़्यूमे')}</summary>
@@ -229,7 +234,13 @@ export function InterviewPage() {
             {t('Question', 'প্রশ্ন', 'सवाल')} {history.length + 1} ·{' '}
             {t('Level', 'স্তর', 'स्तर')} {q.level}
           </b>
-          <Listen text={q.text} language={c.language} />
+          <Listen
+            text={q.text}
+            language={c.language}
+            englishSource={
+              q.source !== 'sarvam' && !['en', 'bn', 'hi'].includes(c.language)
+            }
+          />
         </div>
         <h2>{q.text}</h2>
         <VoiceInput value={answer} change={set} language={c.language} />
