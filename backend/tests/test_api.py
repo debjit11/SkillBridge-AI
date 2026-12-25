@@ -736,3 +736,81 @@ def test_regional_practice(client, tmp_path, lang):
         result(client.post("/api/lessons/review", json=data))["explanation"] == "review"
     )
     assert not result(client.get("/api/dashboard"))["history"]
+
+
+def test_document_study_and_consent(client, tmp_path):
+    onboard(client)
+    source = "A loop repeats a task."
+    with pymupdf.open() as doc:
+        doc.new_page().insert_text((72, 72), source)
+        pdf = doc.tobytes()
+    calls = []
+
+    def handler(request):
+        path = request.url.path
+        calls.append(path)
+        if path.endswith("/parse"):
+            assert pdf in request.content and request.headers["Idempotency-Key"]
+            return httpx.Response(
+                201, json={"job_id": "00000000-0000-4000-8000-000000000001"}
+            )
+        if path.endswith("/status"):
+            return httpx.Response(200, json={"status": "completed"})
+        if path.endswith("/results"):
+            return httpx.Response(
+                200, json={"documents": [{"pages": [{"blocks": [{"text": source}]}]}]}
+            )
+        body = json.loads(request.content)
+        assert json.loads(body["messages"][1]["content"])["text"] == source
+        reply = {
+            "summary": "Loop",
+            "explanation": source,
+            "question": "What repeats?",
+            "option_a": "Loop",
+            "option_b": "String",
+            "option_c": "Name",
+            "answer_letter": "A",
+            "rationale": source,
+            "relevant": "yes",
+        }
+        return httpx.Response(
+            200, json={"choices": [{"message": {"content": json.dumps(reply)}}]}
+        )
+
+    mock_sarvam(client, tmp_path, handler)
+    files = {"file": ("study.pdf", pdf, "application/pdf")}
+    assert client.post("/api/documents", files=files).status_code == 422
+    assert (
+        client.post(
+            "/api/documents?consent=true",
+            files={"file": ("bad.pdf", b"fake", "application/pdf")},
+        ).status_code
+        == 415
+    )
+    assert not calls
+    text = result(client.post("/api/documents?consent=true", files=files))["text"]
+    quiz = result(
+        client.post(
+            "/api/documents/lesson",
+            json={"slug": "loops", "text": text, "language": "en"},
+        )
+    )
+    assert "correct" not in quiz and "rationale" not in quiz
+    answer = {"choice": 0, "token": quiz["token"]}
+    assert result(client.post("/api/documents/answer", json=answer))["updated"]
+    assert client.post("/api/documents/answer", json=answer).status_code == 404
+    assert concept(result(client.get("/api/dashboard")), "loops")["score"] > 0
+
+
+def test_document_provider_failure(client, tmp_path):
+    onboard(client)
+
+    def failure(request):
+        return httpx.Response(403)
+
+    mock_sarvam(client, tmp_path, failure)
+    with pymupdf.open() as doc:
+        doc.new_page()
+        files = {"file": ("scan.pdf", doc.tobytes(), "application/pdf")}
+    response = client.post("/api/documents?consent=true", files=files)
+    assert response.status_code == 503 and "authorize" in response.text
