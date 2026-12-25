@@ -2,7 +2,31 @@ from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StringConstraints, field_validator
 
-Language = Literal["en", "bn", "hi"]
+LANGUAGES = {
+    "en": "English",
+    "bn": "Bengali",
+    "hi": "Hindi",
+    "ta": "Tamil",
+    "te": "Telugu",
+    "mr": "Marathi",
+    "gu": "Gujarati",
+    "kn": "Kannada",
+    "ml": "Malayalam",
+    "pa": "Punjabi",
+    "od": "Odia",
+}
+Language = Literal[*LANGUAGES]
+
+
+def local_language(code: str) -> str:
+    return code if code in ("bn", "hi") else "en"
+
+
+class Translation(BaseModel):
+    language: Language
+    text: str = Field(min_length=1, max_length=1000)
+
+
 Track = Literal["python", "sql", "ml"]
 Experience = Literal["beginner", "intermediate", "advanced"]
 Text = Annotated[
@@ -80,6 +104,13 @@ class Tutor(Input):
     language: Language
     slug: Label
     query: str = Field(default="", max_length=400)
+
+
+class Review(Input):
+    language: Language
+    slug: Label
+    task: Text
+    answer: Text
 
 
 class Teaching(Input):
