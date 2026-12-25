@@ -1,73 +1,64 @@
 # SkillBridge AI
 
-**Learn without language barriers.** A multilingual learning platform for Indian students and job seekers, built for the *Learn a New Skill* track of the Sarvam AI Year-End Hackathon 2026.
+**Learn Python, SQL and machine learning in a language you’re comfortable speaking.** Practise a concept, explain it aloud and see which skill to work on next.
 
-[Open the public app](https://skillbridge-ai-6pjp.onrender.com/) · SoloNeuron · [Day 2 checks](DAY_2_PROGRESS.md)
+**[Open the live app](https://skillbridge-ai-6pjp.onrender.com/) · [90-second demo script](DEMO_SCRIPT.md) · [Run locally](#run-locally) · [Architecture](ARCHITECTURE.md)**
 
-### Try one lesson
+SoloNeuron · Sarvam AI Year-End Hackathon 2026 · Learn a New Skill
 
-The public URL serves the earlier build until a redeploy. For Day 2 run `setup.bat` then `start.bat` on Windows. Live features require the backend settings below.
+![Kannada dashboard showing sample mastery, daily progress, a recommended lesson and the Skill DNA map](docs/images/dashboard-kannada.png)
 
-1. Choose **Start learning**, Python and Tamil, then finish the three diagnostic questions. **Explore demo** opens a separate sample profile without registration.
-2. Open a lesson and choose **Generate explanation**. For Loops, try “Explain range(3)”. Listen, then type or record an answer to the generated question. Review the transcript before sending it for feedback.
-3. Complete **Scored practice**. Check AI Skill DNA and the next recommendation, then reload in the same browser. AI feedback is coaching. Only the existing graded activities change mastery.
+*Sample learner · Kannada dashboard in light mode. Choose **Explore demo** to try the app without registering.*
 
-English, Hindi and Bengali have local content. Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi and Odia use English local material with optional AI lessons, interview coaching, speech and Mayura translation. All ten regional codes passed mocked API checks. Live checks covered Tamil tutoring, review and speech plus Bengali translation only. Programming terms are requested in English.
+## Try a lesson in 90 seconds
 
-## Problem
+1. **Choose your starting point.** Open **Explore demo** for sample progress, or select **Start learning**, pick Python and complete three short checks.
+2. **Switch languages.** Use the globe menu at the top. Try ಕನ್ನಡ (Kannada). The main navigation and dashboard labels change immediately.
+3. **Open a lesson.** In Skills academy, try Loops. With live AI available, the lesson translates automatically. Expand **English original** to compare the two versions.
+4. **Ask the tutor.** Enter `Why does range(3) stop before 3?` and choose **Generate explanation**. Listen to the explanation, then answer the practice question by voice or text. Edit the transcript before sending it for feedback.
+5. **Check your progress.** Complete a scored exercise, open **AI Skill DNA** and inspect the evidence behind your next recommendation. Reload in the same browser to return to your profile.
 
-An interview can expose a missing concept without telling a learner how to fix it.
+> **AI practice and scored exercises serve different purposes.** The tutor gives coaching and follow-up questions. The graded activities supply the evidence used to update your skill map.
 
-## Solution
+## Languages and voice
 
-SkillBridge connects each response to a skill map, a short lesson in the learner's preferred language, a new exercise and a scheduled review. The dashboard shows the evidence behind those recommendations.
+| Language choices | What changes |
+|---|---|
+| English · বাংলা (Bengali) · हिन्दी (Hindi) | Built-in lessons and exercises work locally, even with live AI disabled. |
+| தமிழ் (Tamil) · తెలుగు (Telugu) · मराठी (Marathi) · ગુજરાતી (Gujarati) | Local navigation and dashboard labels. Live lesson translation, narration and tutoring are available. |
+| ಕನ್ನಡ (Kannada) · മലയാളം (Malayalam) · ਪੰਜਾਬੀ (Punjabi) · ଓଡ଼ିଆ (Odia) | The same regional features, with the English lesson available for comparison. |
 
-![Dashboard with a sample learner](docs/images/dashboard.png)
+Some secondary labels, question text and technical terms remain in English. For the eight additional languages, lessons fall back to English when translation is unavailable. Spoken English practice intentionally keeps the conversation in English.
 
-**Try the demo** — Choose **Explore demo**, open **AI Skill DNA**, select a topic and inspect the practice history. Use **Start learning** to try a fresh assessment.
+| What you want to do | How to do it |
+|---|---|
+| Hear a lesson | Select **Listen**. Regional lessons use the translated text for narration. |
+| Answer in the selected language | Choose **Record answer**, allow microphone access, speak for up to 29 seconds and stop. Review the text before submitting. |
+| Speak English and get a regional answer transcript | Enable **Translate English speech** before recording. This uses one transcription and one translation request. |
+| Clean up a spoken answer | Enable **Dictate** before recording. Check code, names and numbers before sending. |
 
-[Day 1 verification](DAY_1_READINESS_REPORT.md) · [Sarvam feedback](SARVAM_FEEDBACK.md) · [Progress update](HACKATHON_UPDATE_DAY_1.md)
+**Live Kannada check** · “A loop repeats a task.” became “ಒಂದು ಲೂಪ್ ಒಂದು ಕಾರ್ಯವನ್ನು ಪುನರಾವರ್ತಿಸುತ್ತದೆ.” Narration followed by transcription returned the same Kannada sentence. This check used generated speech. It does not establish accuracy across microphones, speakers or languages.
 
-## Start on Windows
+![Malayalam revision view in dark mode with scheduled reviews and personal flashcards](docs/images/revision-malayalam.png)
 
-Use Windows, Python 3.13 with the `py` launcher, Node.js 22.12 or compatible later LTS, and a current Chrome or Edge browser. Initial installation downloads packages. No GPU, global package installs, account, cloud infrastructure or API key is needed for local study.
+*Sample learner · The revision center brings due reviews, weak topics and flashcards together.*
 
-In PowerShell at the project root, run the following commands.
+## Five Sarvam integrations
 
-```powershell
-.\setup.bat
-.\start.bat
-```
+| Service | Role in SkillBridge |
+|---|---|
+| [Sarvam 105B](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) | Explains a concept using the learner’s goal and topic score, asks a practice question and reviews answers. Also supports mock interviews. |
+| [Saaras v4](https://docs.sarvam.ai/api-reference/speech-to-text/transcribe) | Transcribes short voice answers into editable text. |
+| [Bulbul v3](https://docs.sarvam.ai/api-reference/text-to-speech/convert) | Narrates lessons, interview questions and feedback. |
+| [Mayura v1](https://docs.sarvam.ai/api-reference/text/translate-text) | Translates English lessons, feedback and optional English speech transcripts, up to 1,000 characters per request. |
+| [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Produces cleaned-up text from a recording when the learner opts in. |
 
-Open [SkillBridge AI](http://127.0.0.1:8000) or [Swagger UI](http://127.0.0.1:8000/docs). Use **Start learning** for an empty profile or **Explore demo** for a separate Bengali profile with three clearly labeled seed records. Stop with Ctrl+C. After setup, only `.\start.bat` is needed. This command runs one loopback Uvicorn process that serves both the compiled React app and API. Rebuild after editing the frontend.
+## What to practise
 
-**Manual equivalent**
-
-```powershell
-py -3.13 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r backend\requirements.lock
-Set-Location frontend
-npm.cmd ci
-npm.cmd run build
-Set-Location ..
-.\.venv\Scripts\python.exe -m uvicorn app.main:app --app-dir backend --host 127.0.0.1 --port 8000 --no-access-log
-```
-
-For frontend hot reload, keep the API running and use `Set-Location frontend` then `npm.cmd run dev` in a second terminal. Open [Vite](http://127.0.0.1:5173). Its `/api` proxy targets port 8000. Keep both servers on loopback.
-
-The API creates `runtime/learning.sqlite3` on first startup. Course definitions and prerequisite edges are seeded idempotently. Lessons are cached by concept, language and level. The two profiles share the installation's daily provider budget. The demo switch is per browser tab. **Settings → Delete profile and history → Permanently delete** clears the active profile, including its answers, history, revision and scores. Usage counts survive deletion. Stop the app before making a private database backup. Never include a real database in a submission.
-
-## Key features
-
-- **Feature help** opens from Help at the bottom right on every page. Ask Sarvam where to find a feature or how to use it. It uses the product guide and recent chat turns. Questions share the installation's daily limit. Chat turns stay in browser memory.
-- **Starting twice** now detects the running SkillBridge server and prints its address. Stop the existing terminal with Ctrl+C before starting again when backend or environment settings change.
-
-- **Assess and learn** in English, বাংলা or हिन्दी. Three diagnostic questions identify a starting point. The roadmap distinguishes unassessed, prerequisite-blocked, weak, developing and mastered topics. Change language in the top bar.
-- **Build skills** across 11 Python, 11 SQL and 8 machine learning lessons. Each has an objective, explanation, analogy, example, practical task, knowledge check, hints and feedback. Three levels provide 180 distinct questions across 30 concepts, localized into three languages.
-- **Practise safely.** Python uses fixed predictions and token completions. SQL compares query results on two isolated sample databases. Try `SELECT name FROM students` in the foundation SELECT exercise.
-- **Rehearse interviews** with six job roles, technical or HR questions, one to five turns, optional local résumé parsing and four-part feedback. Continue unfinished interviews from history. A missed concept prepares a matching lesson and links back to the original question.
-- **Speak at work** in seven English role-plays with corrective examples, vocabulary and explanations in the chosen language. Typing works throughout.
-- **Review the evidence.** Select a node in AI Skill DNA to inspect prerequisite links, mastery changes and mistakes. The revision center includes due work and personal flashcards. Analytics shows six charts with text data alternatives. Targets count submitted answers per IST calendar day.
+- **Python** · Predict outputs and fill missing tokens. The server never runs learner Python.
+- **SQL** · Query disposable datasets with execution limits.
+- **Machine learning** · Check understanding through concept questions and targeted revision.
+- **Interview and workplace communication** · Practise technical or HR questions, review feedback and revisit missed concepts. Local résumé matching extracts skills from text PDFs.
 
 ## AI Skill DNA and adaptive learning
 
@@ -90,6 +81,46 @@ The dashboard prioritizes an unresolved mistake. After repeated misses it can re
 
 </details>
 
+## Run locally
+
+Use Windows, Python 3.13 with the `py` launcher, Node.js 22.12 or compatible later LTS, and a current Chrome or Edge browser. Initial installation downloads packages. No GPU, global package installs, account, cloud infrastructure or API key is needed for local study.
+
+In PowerShell at the project root, run the following commands.
+
+```powershell
+.\setup.bat
+.\start.bat
+```
+
+Open [the local app](http://127.0.0.1:8000) or [interactive API docs](http://127.0.0.1:8000/docs). After setup, use `.\start.bat` to restart. Stop with Ctrl+C. Rebuild the frontend after source changes.
+
+### Optional live AI
+
+Local study works without a key. To use your own Sarvam credits, create a private `.env` at the project root and restart the backend.
+
+```powershell
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+Set `SARVAM_LIVE=true` and add your key to `SARVAM_API_KEY` in that file. Keep it out of Git and frontend code. Translation, speech and tutoring share the same attempt limit. A single lesson can use several requests. The counter resets at midnight IST and does not show the provider wallet balance.
+
+| Setting | Default | Purpose |
+|---|---|---|
+| `SARVAM_LIVE` | false | Explicit external request opt-in |
+| `SARVAM_API_KEY` | empty | Backend-only subscription credential |
+| `SARVAM_DAILY_LIMIT` | 20 | Maximum attempted calls across services per IST day, including retries. Zero disables live mode |
+| `SARVAM_TIMEOUT` | 25 | HTTPX timeout in seconds per network operation |
+| `REQUESTS_PER_MINUTE` | 120 | Local API request limit per server process |
+| `DATABASE_URL` | empty | PostgreSQL connection string for hosted use |
+| `RENDER_EXTERNAL_HOSTNAME` | supplied by Render | Enables hosted origin checks and per-browser profiles |
+| `SKILLBRIDGE_DB` | `runtime/learning.sqlite3` | Optional path for a separate local database |
+
+### Storage and privacy
+
+Local progress lives in `runtime/learning.sqlite3` by default. The demo profile has separate evidence. The hosted app uses PostgreSQL and a secure browser cookie. Clearing the cookie can remove access to your profile. Résumé upload is local-only. Live requests send relevant text or audio to Sarvam. Use sample data for demonstrations.
+
+[Security review](SECURITY_REVIEW.md) · [API reference](API_DOCUMENTATION.md) · [Day 2 checks](DAY_2_PROGRESS.md)
+
 ## Technology stack and architecture
 
 ```mermaid
@@ -111,38 +142,6 @@ flowchart TD
 
 The interface uses React Router, TanStack Query, Tailwind CSS, custom SVG and CSS, Framer Motion, Lucide and Recharts. Fonts ship locally. Python services use Pydantic, SQLAlchemy, PyMuPDF, HTTPX, FastAPI and Uvicorn. [Architecture and scoring](ARCHITECTURE.md) and [API reference](API_DOCUMENTATION.md) explain the contracts.
 
-## Sarvam AI integrations and configuration
-
-**Local mode is the default.** Lessons, assessment grading, revision, rubric-based interviews, English exercises and analytics run without an API key. Local coaching is labeled and uses a finite phrase checklist. There is no fake voice or invented AI response in the learner app. Automated tests mock the provider.
-
-If you already have authorized Sarvam access and want to use available credits, edit the private `.env` next to this README. For a fresh installation, create it only if missing.
-
-```powershell
-if (-not (Test-Path -LiteralPath .env)) { Copy-Item -LiteralPath .env.example -Destination .env }
-```
-
-Keep `.env.example` blank in the key field. Supply `SARVAM_API_KEY` only in `.env`, set `SARVAM_LIVE=true` there and restart the server when you want to enable live calls. Avoid sharing the file or pasting keys into commands. Check the [Sarvam dashboard](https://dashboard.sarvam.ai/) first. Live requests may consume billable credits. Keep live mode disabled to guarantee zero provider use.
-
-| Setting | Default | Purpose |
-|---|---|---|
-| `SARVAM_LIVE` | false | Explicit external request opt-in |
-| `SARVAM_API_KEY` | empty | Backend-only subscription credential |
-| `SARVAM_DAILY_LIMIT` | 20 | Maximum attempted calls across services per IST day, including retries. Zero disables live mode |
-| `SARVAM_TIMEOUT` | 25 | HTTPX timeout in seconds per network operation |
-| `REQUESTS_PER_MINUTE` | 120 | Local API request limit per server process |
-| `DATABASE_URL` | empty | PostgreSQL connection string for hosted use |
-| `RENDER_EXTERNAL_HOSTNAME` | supplied by Render | Enables hosted origin checks and per-browser profiles |
-| `SKILLBRIDGE_DB` | `runtime/learning.sqlite3` | Optional path for a separate local database |
-
-- [Sarvam chat v2](https://docs.sarvam.ai/api-reference/chat/chat-completions-v2) uses `sarvam-105b-conversations` for short tutor replies with a [strict JSON schema](https://docs.sarvam.ai/api/token-factory/chat-completions). Interview and role-play coaching use `sarvam-105b` with JSON mode and low reasoning effort. Both paths validate responses with Pydantic and cap output at 1,200 tokens.
-- If the tutor cannot obtain a complete, valid answer, it displays the error alongside a labeled local study guide. The usage counter includes failed attempts. The limit resets at midnight IST. Refresh the page after the reset. Restart the server to load changes made to `.env`.
-- [Mayura](https://docs.sarvam.ai/api-reference/text/translate-text) translates English lesson explanations and scored feedback up to 1,000 characters on demand for the eight English-fallback languages. The original stays visible.
-- [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) optionally cleans up a recording instead of using the default transcript. Check technical terms before submission. Only select it for speech you want processed by Sarvam.
-- [Saaras REST](https://docs.sarvam.ai/api/api-guides-tutorials/speech-to-text/rest-api) uses `saaras:v4` for editable transcription. The browser converts recordings to 16 kHz mono PCM WAV. Recording stops at 29 seconds. The server accepts at most 30 seconds.
-- [Bulbul REST](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/rest-api) uses `bulbul:v3` and 16 kHz WAV. The [voice guide](https://docs.sarvam.ai/api/api-guides-tutorials/text-to-speech/bulbul-v3-best-practices) informs English `en-IN` / Ishita, Bengali `bn-IN` / Roopa and Hindi `hi-IN` / Priya.
-
-Use **Listen**, **Pause**, **Replay** and **Record answer** when live mode is configured. The browser asks for microphone access on demand. Inspect and correct text before submission. Sarvam receives the selected text or recording and the relevant coaching context when enabled. Disable live mode and restart to return to local coaching. [Security review](SECURITY_REVIEW.md) details storage and safeguards.
-
 ## Verification
 
 Run from the project root after setup. The browser suite uses the built app, a fresh temporary database and port 8011. It requires installed Chrome. Set `$env:PW_CHANNEL='msedge'` for Edge in the current PowerShell session instead.
@@ -161,14 +160,10 @@ npm.cmd run e2e
 
 For the optional PostgreSQL integration test, install the PostgreSQL binaries, set `PG_BIN` to their bin directory and install `psycopg[binary]>=3.2,<4` in the virtual environment. Run pytest from the backend directory. The test starts a disposable loopback cluster.
 
-## Known limitations and future improvements
+## Render deployment
 
-Local mode shares one personal profile per installation. On Render, a secure browser cookie identifies the learner. Clearing it loses access to that profile. There is no cross-device recovery. Before wider rollout, add recovery, per-visitor quotas, versioned migrations and tested backup restoration.
+Use the included [Render Blueprint](render.yaml) and [Dockerfile](Dockerfile). Configure a TLS-enabled PostgreSQL `DATABASE_URL` and keep secrets in Render’s environment settings. The Blueprint defaults to local-only AI features until live mode is enabled. Check `/healthz` for service readiness and `/api/health` for live mode and usage. The first request after inactivity can take longer.
 
-Local phrase checks can miss paraphrases or negation. Practice scores have no hiring or pronunciation validity. These estimates have not been calibrated against independently graded learner outcomes. The fixed exercise bank can be memorized. Some technical labels, role names and validation messages remain in English. Résumé extraction handles text PDFs with conventional section headings, without OCR. Live voice quality, latency and model behavior need separate validation with authorized access. Future work includes native-speaker review, expanded exercises, a larger graded evaluation set and testing with assistive technologies.
+## Limits
 
-## Public hosting on Render
-
-Use the included render.yaml Blueprint and set DATABASE_URL to a Neon PostgreSQL connection string with TLS enabled. The app is open to anyone with the URL. A browser cookie keeps each learner’s progress separate. Returning in a different browser or clearing cookies starts a new profile.
-
-The Blueprint defaults to live Sarvam disabled. For live operation set SARVAM_LIVE=true, SARVAM_API_KEY as a secret and SARVAM_DAILY_LIMIT in Render. Keep the existing DATABASE_URL. PDF upload is local-only. Never upload your local .env, runtime folder or SQLite database. The local Windows launcher still defaults to SQLite.
+Practice estimates guide study. They do not predict hiring outcomes or measure accent. Local rubrics can miss paraphrases, and generated feedback can be incorrect. Live tests have covered selected examples in Tamil, Bengali and Kannada. The remaining language choices have not all been verified with live speech.
