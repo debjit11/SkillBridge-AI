@@ -1,24 +1,42 @@
 # SkillBridge AI
 
-**Learn Python, SQL and machine learning in a language you’re comfortable speaking.** Practise a concept, explain it aloud and see which skill to work on next.
+SkillBridge AI helps learners practise Python, SQL and machine learning in their preferred language. It connects diagnostic results, lessons, interviews and revision to a skill map that shows which concepts need more work.
 
-**[Open the live app](https://skillbridge-ai-6pjp.onrender.com/) · [90-second demo script](DEMO_SCRIPT.md) · [Run locally](#run-locally) · [Architecture](ARCHITECTURE.md)**
+**SoloNeuron** · Learn a New Skill · Sarvam AI Year-End Hackathon 2026
 
-SoloNeuron · Sarvam AI Year-End Hackathon 2026 · Learn a New Skill
+[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/)
 
-![Kannada dashboard showing sample mastery, daily progress, a recommended lesson and the Skill DNA map](docs/images/dashboard-kannada.png)
+![Kannada dashboard with sample learner progress and a recommended lesson](docs/images/dashboard-kannada.png)
 
-*Sample learner · Kannada dashboard in light mode. Choose **Explore demo** to try the app without registering.*
+## Features
 
-## Try a lesson in 90 seconds
+| Feature | What learners can do |
+|---|---|
+| Adaptive lessons | Choose a track and receive explanations matched to a learning goal and current mastery. |
+| Technical practice | Predict Python output, query disposable SQL datasets and answer machine learning questions. |
+| Multilingual voice | Listen to explanations, record answers and edit the transcript before submitting. |
+| Interview preparation | Practise technical and HR questions, receive feedback and revisit concepts missed during an interview. |
+| Skill DNA and revision | Inspect assessment evidence, review mistakes and find the next recommended activity. |
 
-1. **Choose your starting point.** Open **Explore demo** for sample progress, or select **Start learning**, pick Python and complete three short checks.
-2. **Switch languages.** Use the globe menu at the top. Try ಕನ್ನಡ (Kannada). The main navigation and dashboard labels change immediately.
-3. **Open a lesson.** In Skills academy, try Loops. With live AI available, the lesson translates automatically. Expand **English original** to compare the two versions.
-4. **Ask the tutor.** Enter `Why does range(3) stop before 3?` and choose **Generate explanation**. Listen to the explanation, then answer the practice question by voice or text. Edit the transcript before sending it for feedback.
-5. **Check your progress.** Complete a scored exercise, open **AI Skill DNA** and inspect the evidence behind your next recommendation. Reload in the same browser to return to your profile.
+## Learning workflow
 
-> **AI practice and scored exercises serve different purposes.** The tutor gives coaching and follow-up questions. The graded activities supply the evidence used to update your skill map.
+1. Choose a skill and language, then complete three diagnostic questions.
+2. Open the recommended topic. Read the lesson or generate a personalized explanation with Sarvam 105B.
+3. Listen to the explanation and answer a practice question by voice or text.
+4. Review the tutor’s feedback and worked example. Complete a scored exercise to update Skill DNA.
+5. Open the skill map to see the recorded result and follow the next recommendation. Progress persists across visits in the same browser.
+
+## Day 2 delivery
+
+| Task | Delivered |
+|---|---|
+| Expand language selection | Added eight regional choices alongside English, Hindi and Bengali. Dashboard and navigation labels switch locally. |
+| Connect translation and narration | Regional lessons translate through Mayura before Bulbul reads them aloud. Learners can expand the English original. |
+| Improve spoken answers | Added optional Dictate cleanup and English-to-regional transcript translation. Interview setup follows the selected language. |
+| Connect practice to feedback | Added generated practice questions, editable voice or text answers, and spoken feedback. Existing graded exercises supply mastery evidence. |
+| Verify the public build | Checked the deployed frontend and service health. Live checks covered Tamil tutoring and speech, Bengali translation, and Kannada translation, narration and transcription. |
+
+[Day 2 implementation and test results](DAY_2_PROGRESS.md)
 
 ## Languages and voice
 
@@ -53,13 +71,6 @@ Some secondary labels, question text and technical terms remain in English. For 
 | [Mayura v1](https://docs.sarvam.ai/api-reference/text/translate-text) | Translates English lessons, feedback and optional English speech transcripts, up to 1,000 characters per request. |
 | [Dictate](https://docs.sarvam.ai/api-reference/dictate/clip) | Produces cleaned-up text from a recording when the learner opts in. |
 
-## What to practise
-
-- **Python** · Predict outputs and fill missing tokens. The server never runs learner Python.
-- **SQL** · Query disposable datasets with execution limits.
-- **Machine learning** · Check understanding through concept questions and targeted revision.
-- **Interview and workplace communication** · Practise technical or HR questions, review feedback and revisit missed concepts. Local résumé matching extracts skills from text PDFs.
-
 ## AI Skill DNA and adaptive learning
 
 Each topic starts unassessed. After an answer, the scoring rules combine previous evidence with the new result, difficulty, hint use and retries. The first update uses a starting estimate of 40. An unanswered topic has no displayed score. Skill DNA shows the changes and related prerequisites so a learner can inspect why a topic needs work.
@@ -75,9 +86,9 @@ The dashboard prioritizes an unresolved mistake. After repeated misses it can re
 ![AI Skill DNA with synthetic practice evidence](docs/images/dna.png)
 
 <details>
-<summary>Mobile demo with sample data</summary>
+<summary>Mobile dashboard with sample data</summary>
 
-<img src="docs/images/demo-mobile.png" width="300" alt="SkillBridge mobile demo">
+<img src="docs/images/demo-mobile.png" width="300" alt="Mobile learning dashboard">
 
 </details>
 
@@ -156,7 +167,7 @@ npm.cmd test
 npm.cmd run e2e
 ```
 
-[Earlier local test report](TEST_REPORT.md) · [Three-minute demo](DEMO_SCRIPT.md) · [Manual publication guide](GITHUB_PUBLICATION.md)
+[Earlier local test report](TEST_REPORT.md) · [Manual publication guide](GITHUB_PUBLICATION.md)
 
 For the optional PostgreSQL integration test, install the PostgreSQL binaries, set `PG_BIN` to their bin directory and install `psycopg[binary]>=3.2,<4` in the virtual environment. Run pytest from the backend directory. The test starts a disposable loopback cluster.
 
