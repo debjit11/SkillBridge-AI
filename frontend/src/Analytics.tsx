@@ -135,6 +135,27 @@ export default function Analytics() {
           line
         />
         <Chart
+          title="Subject mastery · assessed topics (%)"
+          points={Array.from(new Set(d.concepts.map((c) => c.course))).flatMap(
+            (course) => {
+              const scored = d.concepts.filter(
+                (c) => c.course === course && c.score !== null,
+              )
+              return scored.length
+                ? [
+                    {
+                      label: course,
+                      value: Math.round(
+                        scored.reduce((total, c) => total + (c.score ?? 0), 0) /
+                          scored.length,
+                      ),
+                    },
+                  ]
+                : []
+            },
+          )}
+        />
+        <Chart
           title={t(
             'Topic mastery (%)',
             'বিষয়ভিত্তিক দক্ষতা (%)',
