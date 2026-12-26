@@ -211,9 +211,9 @@ export function InterviewPage() {
         request_id: uid(),
         question_id: q.id,
       })
+      await refresh()
       client.setQueryData([path, demo()], i)
       set('')
-      await refresh()
       if (!i.current)
         navigate('/interview/' + id + '/results', { replace: true })
     })
