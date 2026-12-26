@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { api, client, refresh } from './api'
-import { useAction, useUI } from './shared'
+import { useAction, useUI, useData } from './shared'
 import { Listen, translateEnglish } from './Voice'
 import { languageNames, type Lang } from './types'
 
@@ -66,7 +66,7 @@ export function DocumentUpload({
           onChange={(e) => agree(e.target.checked)}
         />
         I agree to send this file to Sarvam Document AI. It may contain personal
-        information. 
+        information.
       </label>
       <button
         type="button"
@@ -114,6 +114,18 @@ export function DocumentStudy({ slug }: { slug: string }) {
     [quiz, setQuiz] = useState<Quiz>(),
     [feedback, show] = useState(''),
     [translation, setTranslation] = useState('')
+  const { concepts } = useData()
+  const [chapter, choose] = useState(-1)
+  const chapters = text
+    .split(/\n(?=(?:#{1,4} |chapter\s+\d|unit\s+\d))/i)
+    .filter(Boolean)
+  const excerpt = chapters[chapter] ?? text
+  const matches = concepts.filter(
+    (c) =>
+      c.course !== 'english' &&
+      (excerpt.toLowerCase().includes(c.title.toLowerCase()) ||
+        excerpt.toLowerCase().includes(c.slug.replaceAll('-', ' '))),
+  )
   const [english, setEnglish] = useState(false)
   if (!health.live) return null
   return (
@@ -121,6 +133,7 @@ export function DocumentStudy({ slug }: { slug: string }) {
       <h3>Learn from a document</h3>
       <DocumentUpload
         onText={(v) => {
+          choose(-1)
           setText(v)
           setQuiz(undefined)
           show('')
@@ -133,6 +146,39 @@ export function DocumentStudy({ slug }: { slug: string }) {
             <summary>Preview extracted text · first 6,000 characters</summary>
             <p className="multiline">{text}</p>
           </details>
+          {chapters.length > 1 && (
+            <label>
+              Study section
+              <select
+                disabled={busy}
+                value={chapter}
+                onChange={(e) => {
+                  choose(Number(e.target.value))
+                  setQuiz(undefined)
+                  setTranslation('')
+                }}
+              >
+                <option value={-1}>Whole excerpt</option>
+                {chapters.map((part, i) => (
+                  <option key={i} value={i}>
+                    {part.slice(0, 60)}
+                  </option>
+                ))}
+              </select>
+            </label>
+          )}
+          {matches.length > 0 && (
+            <details>
+              <summary>Suggested topics in course order</summary>
+              <ol>
+                {matches.map((c) => (
+                  <li key={c.slug}>
+                    {c.title} · {c.status}
+                  </li>
+                ))}
+              </ol>
+            </details>
+          )}
           {lang !== 'en' && (
             <label>
               <input
@@ -153,7 +199,7 @@ export function DocumentStudy({ slug }: { slug: string }) {
             onClick={() =>
               run(async () => {
                 const q = await api<Quiz>('documents/lesson', {
-                  text,
+                  text: excerpt,
                   slug,
                   language: english ? 'en' : lang,
                 }).finally(() =>
@@ -172,7 +218,10 @@ export function DocumentStudy({ slug }: { slug: string }) {
       {quiz && (
         <>
           <h4>Summary</h4>
-          <p>{quiz.summary}</p>
+          <details>
+            <summary>Recall the main idea · reveal summary</summary>
+            <p>{quiz.summary}</p>
+          </details>
           <p>{quiz.explanation}</p>
           <Listen text={quiz.explanation} language={english ? 'en' : lang} />
           {english && lang !== 'en' && (
