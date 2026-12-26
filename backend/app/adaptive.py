@@ -13,6 +13,16 @@ def difficulty(score: int | None) -> int:
     return 1 if score is None or score < 45 else 2 if score < 80 else 3
 
 
+def recommended_level(score, last_level, streak, misses):
+    target = difficulty(score)
+    if misses >= 2:
+        return max(1, min(target, last_level - 1))
+    if misses == 1:
+        return last_level
+    # A successful recovery can unlock intermediate practice. Reserve advanced for a streak.
+    return min(target, last_level + 1, 3 if streak >= 2 else 2)
+
+
 def status(score: int | None) -> str:
     if score is None:
         return "unassessed"
