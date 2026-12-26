@@ -346,3 +346,31 @@ def test_parallel_requests_cannot_overshoot_daily_limit(build):
     with ThreadPoolExecutor(4) as pool:
         assert sorted(pool.map(send, providers)) == [200, 429, 429, 429]
     assert providers[0].used() == 1
+
+
+@pytest.mark.parametrize("weight", [0.8, 1.5])
+def test_prism_focus(build, weight):
+    def handle(req):
+        assert req.url.path == "/v2/systemone"
+        return httpx.Response(
+            200,
+            json={
+                "answers": {
+                    "focus": {
+                        "choice": "concept",
+                        "probabilities": {
+                            "example": 0.1,
+                            "reason": 0.1,
+                            "concept": weight,
+                        },
+                    }
+                }
+            },
+        )
+
+    ai = build(handle)
+    if weight > 1:
+        with pytest.raises(ProviderError):
+            ai.focus("What is a loop?", "A constant")
+    else:
+        assert "definitions" in ai.focus("What is a loop?", "A constant")
