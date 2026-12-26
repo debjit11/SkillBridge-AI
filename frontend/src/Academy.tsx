@@ -285,6 +285,12 @@ function LessonBody({
             )}
           </strong>
           <p>{missed.feedback}</p>
+          <Recovery
+            key={missed.date + lang + missed.prompt}
+            concept={c}
+            lesson={data}
+            original={missed.prompt}
+          />
           <details>
             <summary>
               {t(
@@ -310,7 +316,7 @@ function LessonBody({
             <LessonText data={data} />
             <pre>{data.example}</pre>
           </article>
-          <DocumentStudy key={lang+c.slug} slug={c.slug}/>
+          <DocumentStudy key={lang + c.slug} slug={c.slug} />
           <Tutor key={lang + c.slug} concept={c} lesson={data} />
         </div>
         <div className="stack" key={lang + level + ':' + attempt}>
@@ -349,6 +355,60 @@ function LessonBody({
     </div>
   )
 }
+function Recovery({
+  concept,
+  lesson,
+  original,
+}: {
+  concept: Concept
+  lesson: Lesson
+  original: string
+}) {
+  const { lang } = useUI()
+  const [started, start] = useState(false)
+  const [level, change] = useState(concept.level)
+  const { data, error } = useGet<Lesson>(
+    'lessons/' + concept.slug + '?language=' + lang + '&level=' + level,
+    started,
+  )
+  const clean = (value: string) =>
+    value.trim().toLowerCase().replace(/\s+/g, ' ')
+  const part =
+    data &&
+    (['practice', 'quiz'] as const).find(
+      (k) => clean(data[k].prompt) !== clean(original),
+    )
+  return (
+    <div className="stack recovery">
+      <strong>Mistake to mastery · {concept.title}</strong>
+      <p>{lesson.analogy}</p>
+      <pre>{lesson.example}</pre>
+      {concept.misses >= 2 && <p>{lesson.practice.hint}</p>}
+      {!started ? (
+        <button className="btn outline" onClick={() => start(true)}>
+          Try a different question
+        </button>
+      ) : error ? (
+        <p role="alert">Could not load practice.</p>
+      ) : !data ? (
+        <Loading />
+      ) : part ? (
+        <Exercise
+          slug={concept.slug}
+          level={level}
+          task={data[part]}
+          part={part}
+          recovery
+        />
+      ) : (
+        <button onClick={() => change((level % 3) + 1)}>
+          Find a different level
+        </button>
+      )}
+    </div>
+  )
+}
+
 function LessonText({ data }: { data: Lesson }) {
   const { lang, health } = useUI()
   const regional = !['en', 'bn', 'hi'].includes(lang)
@@ -447,6 +507,7 @@ function Review({ slug, task }: { slug: string; task: string }) {
   const { lang, health } = useUI()
   const { run, busy } = useAction()
   const [answer, setAnswer] = useState('')
+  const [focus, setFocus] = useState('')
   const [feedback, setFeedback] = useState<{
     explanation: string
     example: string
@@ -461,6 +522,7 @@ function Review({ slug, task }: { slug: string; task: string }) {
         change={(v) => {
           setAnswer(v)
           setFeedback(undefined)
+          setFocus('')
         }}
       />
       <button
@@ -487,6 +549,33 @@ function Review({ slug, task }: { slug: string; task: string }) {
         <div role="status">
           <p>{feedback.explanation}</p>
           <Listen text={feedback.explanation} />
+          {focus ? (
+            <p>{focus}</p>
+          ) : (
+            <button
+              className="btn small outline"
+              disabled={busy || health.used >= health.limit}
+              onClick={() =>
+                run(async () => {
+                  try {
+                    const result = await api<{ suggestion: string }>(
+                      'lessons/focus',
+                      { slug, task, answer, language: lang },
+                    )
+                    setFocus('Prism suggestion · ' + result.suggestion)
+                  } catch {
+                    setFocus(
+                      'Local practice · Explain the worked example in your own words.',
+                    )
+                  } finally {
+                    void client.invalidateQueries({ queryKey: ['health'] })
+                  }
+                })
+              }
+            >
+              Suggest a practice focus · Prism
+            </button>
+          )}
           <pre>{feedback.example}</pre>
           <p>{feedback.next_step}</p>
         </div>
@@ -504,6 +593,9 @@ function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
     { run, busy } = useAction()
   const exhausted = health.used >= health.limit
   const [problem, setProblem] = useState('')
+  const [history, remember] = useState<
+    { question: string; explanation: string }[]
+  >([])
   const [q, set] = useState(''),
     [reply, receive] = useState<{
       explanation: string
@@ -553,6 +645,24 @@ function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
           )}
         />
       )}
+      {reply && !exhausted && (
+        <div className="row">
+          {[
+            'Explain more simply',
+            'Give a real-world example',
+            'Quiz me',
+            'Explain my last mistake',
+          ].map((label) => (
+            <button
+              className="btn outline small"
+              key={label}
+              onClick={() => set(label)}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
+      )}
       {exhausted && q && <p className="multiline">{q}</p>}
       {!exhausted && (
         <button
@@ -563,12 +673,24 @@ function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
               setProblem('')
               receive(undefined)
               try {
-                receive(
-                  await api('lessons/generate', {
+                const response = await api<NonNullable<typeof reply>>(
+                  'lessons/generate',
+                  {
                     slug: concept.slug,
                     language: lang,
                     query: q,
-                  }),
+                    context: history,
+                  },
+                )
+                receive(response)
+                remember((turns) =>
+                  [
+                    ...turns,
+                    {
+                      question: q,
+                      explanation: response.explanation.slice(0, 600),
+                    },
+                  ].slice(-3),
                 )
               } catch (error) {
                 setProblem(
@@ -640,13 +762,15 @@ export function Exercise({
   part,
   task,
   level,
+  recovery = false,
 }: {
+  recovery?: boolean
   slug: string
   part: string
   task: Task
   level: number
 }) {
-  const { lang, t } = useUI(),
+  const { lang, t, notify } = useUI(),
     { run, busy } = useAction()
   const [answer, set] = useState(task.starter),
     [hint, toggle] = useState(false),
@@ -663,7 +787,11 @@ export function Exercise({
         hint,
         language: lang,
       })
-      if (!diag) show(r)
+      if (!diag) {
+        show(r)
+        if (r.score >= 70 && recovery)
+          notify(r.feedback + ' · Skill DNA ' + r.mastery + '%')
+      }
       await refresh()
     })
   }
