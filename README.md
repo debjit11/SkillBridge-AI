@@ -4,9 +4,15 @@ SkillBridge AI helps learners practise Python, SQL and machine learning in their
 
 **SoloNeuron** · Learn a New Skill · Sarvam AI Year-End Hackathon 2026
 
-[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/) · [View the screen recording (MP4)](docs/media/skillbridge-walkthrough.mp4)
+[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/)
 
 ![Kannada dashboard with sample learner progress and a recommended lesson](docs/images/dashboard-kannada.png)
+
+## Mistake to Mastery
+
+A learner who confuses training accuracy with validation performance needs a way to check whether the distinction has become clear. Open a missed concept from Skill DNA, read the feedback and example, then select **Try a different question**. The server grades the new exercise, stores the result and schedules revision. A correct answer can resolve the gap. The tutor uses the latest unresolved prompt and feedback plus up to three previous exchanges to explain a follow-up.
+
+The app offers optional [Prism practice suggestions](https://docs.sarvam.ai/api-reference/decisions/systemone) after AI feedback. The backend checks the returned choice and probability distribution. The suggestion has no scoring weight. Automated verification uses mocked responses. A live account check is pending.
 
 ## Features
 
@@ -26,19 +32,22 @@ SkillBridge AI helps learners practise Python, SQL and machine learning in their
 4. Review the tutor’s feedback and worked example. Complete a scored exercise to update Skill DNA.
 5. Open the skill map to see the recorded result and follow the next recommendation. Progress persists across visits in the same browser.
 
-## Day 2 delivery
+## Day 3 delivery
 
-| Task | Delivered |
-|---|---|
-| Expand language selection | Added eight regional choices alongside English, Hindi and Bengali. Dashboard and navigation labels switch locally. |
-| Connect translation and narration | Regional lessons translate through Mayura before Bulbul reads them aloud. Learners can expand the English original. |
-| Improve spoken answers | Added optional Dictate cleanup and English-to-regional transcript translation. Interview setup follows the selected language. |
-| Connect practice to feedback | Added generated practice questions, editable voice or text answers, and spoken feedback. Existing graded exercises supply mastery evidence. |
-| Verify the public build | Checked the deployed frontend and service health. Live checks covered Tamil tutoring and speech, Bengali translation, and Kannada translation, narration and transcription. |
+Learners can open a missed concept, inspect their latest evidence, practise a different question and see the resulting mastery change. The tutor supports three previous exchanges. Voice controls include recording cancellation, playback speed and stop. Document lessons support chapter selection and recall cards. Subject analytics use recorded assessments.
 
-[Day 2 implementation and test results](DAY_2_PROGRESS.md)
+[Day 3 development and verification report](DAY_3_PROGRESS.md)
 
 ## Languages and voice
+
+| Capability | Configured languages | Historical live samples |
+|---|---|---|
+| 105B generation | All 11 via prompts | Tamil and English |
+| Saaras REST and Bulbul | All 11 | Tamil and Kannada, generated speech |
+| Mayura | English into ten Indian languages | Bengali and Kannada |
+| Dictate | All 11 | Tamil |
+
+Odia uses `or-IN` for Dictate and `od-IN` for REST speech and translation. Remaining coverage is based on [documented support](https://docs.sarvam.ai/api/getting-started/supported-languages) and configuration. This local review used mocked provider requests.
 
 | Language choices | What changes |
 |---|---|
@@ -67,7 +76,7 @@ In a skill lesson, open **Learn from a document**, choose the document language 
 
 In interview setup, cloud résumé extraction is optional. Review recognized skills, experience and interview level before starting. Local installations also support the original local PDF parser. SkillBridge forwards the original file to Sarvam only through the cloud upload control. Extracted study text is limited to 6,000 characters. Quiz sessions expire after 15 minutes or a server restart. The app does not archive uploaded files. Sarvam processes cloud uploads under its own retention terms.
 
-A live one-page PDF yielded “A Python loop repeats a task. range(3) produces 0, 1, 2.” The local app used that text with live 105B to generate and score a question. The document feature is in the local build pending deployment.
+A live one-page PDF yielded “A Python loop repeats a task. range(3) produces 0, 1, 2.” The local app used that text with live 105B to generate and score a question.
 
 ## Six Sarvam integrations
 
@@ -84,7 +93,9 @@ A live one-page PDF yielded “A Python loop repeats a task. range(3) produces 0
 
 Each topic starts unassessed. After an answer, the scoring rules combine previous evidence with the new result, difficulty, hint use and retries. The first update uses a starting estimate of 40. An unanswered topic has no displayed score. Skill DNA shows the changes and related prerequisites so a learner can inspect why a topic needs work.
 
-| Practice estimate | Next difficulty | Review interval |
+The first observation blends 42% of an initial 40-point estimate with 58% of adjusted evidence. Later observations carry 42% weight. Difficulty, hints and retries adjust the evidence. Confidence labels count observations (medium at three, high at five). One miss holds the last level, repeated misses reduce it where possible, and advanced practice requires two consecutive successes. The table shows score bands before these adjustments.
+
+| Practice estimate | Base difficulty | Review interval |
 |---|---|---|
 | Below 45 | Level 1 | 1 day |
 | 45–79 | Level 2 | 3 days |
@@ -139,7 +150,7 @@ Set `SARVAM_LIVE=true` and add your key to `SARVAM_API_KEY` in that file. Keep i
 
 Local progress lives in `runtime/learning.sqlite3` by default. The demo profile has separate evidence. The hosted app uses PostgreSQL and a secure browser cookie. Clearing the cookie can remove access to your profile. The local résumé parser runs on localhost. Cloud extraction requires explicit consent. Live requests send relevant text or audio to Sarvam. Use sample data for demonstrations.
 
-[Security review](SECURITY_REVIEW.md) · [API reference](API_DOCUMENTATION.md) · [Day 2 checks](DAY_2_PROGRESS.md)
+[Security review](SECURITY_REVIEW.md) · [API reference](API_DOCUMENTATION.md) · [Day 3 checks](DAY_3_PROGRESS.md)
 
 ## Technology stack and architecture
 
