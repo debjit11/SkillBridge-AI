@@ -299,6 +299,7 @@ def dashboard(session: Session, user: m.User) -> dict:
             .where(m.Mastery.user_id == uid)
         )
     }
+    latest_levels = {event["slug"]: event["level"] for event in reversed(history)}
     completed = {a["slug"] for a in history if a["kind"] == "quiz" and a["score"] >= 70}
     concepts = {}
     for slug, item in m.CATALOG.items():
@@ -314,7 +315,11 @@ def dashboard(session: Session, user: m.User) -> dict:
             "requires": item["requires"],
             "score": score,
             "status": "locked" if locked else adaptive.status(score),
-            "level": adaptive.difficulty(score),
+            "level": adaptive.recommended_level(
+                score, latest_levels.get(slug, 1), row.streak, row.misses
+            )
+            if row and row.attempts > 1
+            else 1,
             "attempts": row.attempts if row else 0,
             "misses": row.misses if row else 0,
             "due": due,
