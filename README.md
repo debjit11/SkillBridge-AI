@@ -168,8 +168,13 @@ flowchart TD
   Parse -->|résumé skills and experience| Coach
   Parse -->|study text preview| Lesson["Document lesson and quiz via Sarvam 105B"]
   Lesson -->|scored answer on a relevant concept| Learning
-  API --> Tutor["Sarvam 105B tutoring and review"]
+  API --> Tutor["Sarvam 105B tutor with up to three prior turns"]
   Coach -->|question generation and feedback| Tutor
+  Coach -->|scored interview answers| Learning
+  Learning -->|mastery and latest unresolved mistake| Tutor
+  Learning -->|missed concept| Recovery["Mistake to Mastery: example and fresh exercise"]
+  Recovery -->|graded reassessment| Learning
+  API -->|optional practice focus after feedback| Prism["Sarvam Prism: practice suggestion"]
   API --> Speech["Saaras transcription, Dictate cleanup, Bulbul narration"]
   API --> Translate["Mayura translation"]
 ```
