@@ -107,6 +107,20 @@ export function DashboardPage() {
           {t('Resume assessment', 'মূল্যায়ন চালিয়ে যান', 'मूल्यांकन जारी रखें')}
         </Action>
       )}
+      {p.demo && (
+        <details className="card">
+          <summary>Sample walkthrough · Overfitting in Bengali</summary>
+          <p>
+            ইন্টারভিউতে training ও validation ফলের পার্থক্য ব্যাখ্যা করুন। ভুল হলে নতুন
+            প্রশ্নে আবার চেষ্টা করুন।
+          </p>
+          <Link to="/interview">
+            Start a Data Scientist technical interview
+          </Link>{' '}
+          · <Link to="/lesson/overfitting">Review overfitting</Link> ·{' '}
+          <Link to="/dna">Check Skill DNA</Link>
+        </details>
+      )}
       <div className="stats">
         {stats.map(({ icon: Icon, name, value }, i) => (
           <div className="card stack tight" key={name}>
@@ -310,6 +324,7 @@ export function DNA() {
                 >
                   <span className="index">{i + 1}</span>
                   <b>{x.title}</b>
+                  {x.slug === d.next && <small>Next · {x.level}</small>}
                   <Score c={x} />
                 </button>
               ))}
@@ -323,6 +338,43 @@ export function DNA() {
             </div>
             <h2>{c.title}</h2>
             <Meter score={c.score} />
+            {events.length > 0 && (
+              <div className="note stack tight">
+                <b>Last practice · {events[0].date.slice(0, 10)}</b>
+                <span>
+                  Recent results ·{' '}
+                  {events
+                    .slice(0, 5)
+                    .map((e) => e.score + '%')
+                    .join(' ← ')}
+                </span>
+                {events.length > 1 && (
+                  <span>
+                    Mastery · {events[events.length - 1].after}% →{' '}
+                    {events[0].after}%
+                  </span>
+                )}
+                <span>
+                  Level {c.level} ·{' '}
+                  {c.misses >= 2
+                    ? 'Rebuild the basics with a hint'
+                    : c.misses
+                      ? 'Try another example before changing level'
+                      : 'Build consistency with another independent answer'}
+                </span>
+                {d.mistakes
+                  .filter((m) => m.slug === c.slug)
+                  .slice(0, 2)
+                  .map((m, i) => (
+                    <details key={i}>
+                      <summary>
+                        {m.resolved ? 'Reviewed' : 'Practice gap'} · {m.kind}
+                      </summary>
+                      {m.feedback}
+                    </details>
+                  ))}
+              </div>
+            )}
             <p>
               {t('Answers', 'উত্তর', 'उत्तर')} · {c.attempts} ·{' '}
               {t('Confidence', 'নির্ভরতা', 'भरोसा')} ·{' '}
@@ -341,7 +393,10 @@ export function DNA() {
                     onClick={() => select(k)}
                     className="text block"
                   >
-                    ↳ {d.concepts.find((x) => x.slug === k)?.title}
+                    ↳ {d.concepts.find((x) => x.slug === k)?.title}{' '}
+                    {(d.concepts.find((x) => x.slug === k)?.score ?? 0) < 45
+                      ? '· review first'
+                      : '✓'}
                   </button>
                 ))}
               </div>
