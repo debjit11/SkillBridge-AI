@@ -209,3 +209,10 @@ aside nav a {
     max-width: 7rem;
   }
 }
+
+.playback { flex-wrap: wrap; gap: .5rem; max-width: 100%; }
+.playback select { width: auto; min-width: 5rem; }
+.recovery { min-width: 0; overflow-wrap: anywhere; }
+.recovery pre { white-space: pre-wrap; }
+.recovery .card { padding: clamp(.75rem, 2vw, 1.5rem); }
+:focus-visible { outline: 3px solid currentColor; outline-offset: 3px; }
