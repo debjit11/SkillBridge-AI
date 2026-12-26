@@ -111,7 +111,13 @@ class DocumentAnswer(Input):
     choice: int = Field(ge=0, le=2)
 
 
+class TutorTurn(Input):
+    question: str = Field(max_length=400)
+    explanation: str = Field(max_length=600)
+
+
 class Tutor(Input):
+    context: list[TutorTurn] = Field(default_factory=list, max_length=3)
     language: Language
     slug: Label
     query: str = Field(default="", max_length=400)
