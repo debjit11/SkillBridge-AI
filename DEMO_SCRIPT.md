@@ -1,4 +1,17 @@
-# Day 2 demo · 90 seconds
+# SkillBridge AI · 150 seconds
+
+Prepare an isolated sample profile, a synthetic one-page note about overfitting and a working authorized live configuration. Use the local exercise path when live service is unavailable.
+
+| Time | Action and narration |
+|---|---|
+| 0–20 s | Choose Explore demo. Point out the sample label and Bengali language selector. Show the starting topic history. |
+| 20–50 s | Start a one-question Data Scientist technical interview. Listen with Bulbul. Give an incomplete answer about training accuracy by text or Saaras, edit it and submit. Follow the actual concept returned if the question differs. |
+| 50–75 s | Open the highlighted Skill DNA concept. Read the recorded feedback and show prerequisites. Explain why unseen validation data matters for overfitting. |
+| 75–105 s | Open the lesson. Ask 105B for a simpler Bengali example. Select Try a different question and solve it. |
+| 105–130 s | With consent, extract the synthetic note in Document AI and open the summary and quiz. Use a previously prepared sample in another tab if processing is slow and identify it as prepared. |
+| 130–150 s | Return to Skill DNA. Compare the actual before and after values and show the next review date. |
+
+## Optional language walkthrough · 90 seconds
 
 Use the Day 2 build with live mode enabled and enough remaining attempts. Use synthetic data.
 
