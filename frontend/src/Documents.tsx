@@ -66,7 +66,7 @@ export function DocumentUpload({
           onChange={(e) => agree(e.target.checked)}
         />
         I agree to send this file to Sarvam Document AI. It may contain personal
-        information. Parsing uses credits per page.
+        information. 
       </label>
       <button
         type="button"
