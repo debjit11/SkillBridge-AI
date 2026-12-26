@@ -4,7 +4,7 @@ SkillBridge AI helps learners practise Python, SQL and machine learning in their
 
 **SoloNeuron** · Learn a New Skill · Sarvam AI Year-End Hackathon 2026
 
-[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/)
+[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/) · [View the screen recording (MP4)](docs/media/skillbridge-walkthrough.mp4)
 
 ![Kannada dashboard with sample learner progress and a recommended lesson](docs/images/dashboard-kannada.png)
 
