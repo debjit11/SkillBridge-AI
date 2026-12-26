@@ -712,7 +712,8 @@ def test_regional_practice(client, tmp_path, lang):
             assert json.loads(request.content)["target_language_code"] == lang + "-IN"
             return httpx.Response(200, json={"translated_text": "translated"})
         if request.url.path == "/v2/dictate":
-            assert wav in request.content and (lang + "-IN").encode() in request.content
+            code = "or" if lang == "od" else lang
+            assert wav in request.content and (code + "-IN").encode() in request.content
             return httpx.Response(200, json={"text": "three"})
         assert request.url.path == "/v2/chat/completions"
         reply = dict(explanation="review", example="range(3)", next_step="Count?")
