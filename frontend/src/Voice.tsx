@@ -52,6 +52,8 @@ export async function translateEnglish(text: string, language: Lang) {
   return result.text
 }
 
+let currentPlayer: HTMLAudioElement | null = null
+
 export function Listen({
   text,
   language,
@@ -63,6 +65,7 @@ export function Listen({
 }) {
   const { health, lang, t } = useUI(),
     { run, busy } = useAction()
+  const [speed, setSpeed] = useState(1)
   const [playing, setPlaying] = useState(false),
     [ended, setEnded] = useState(false)
   const audio = useRef<HTMLAudioElement | null>(null)
@@ -73,6 +76,7 @@ export function Listen({
     setPlaying(false)
     return () => {
       generation.current++
+      if (currentPlayer === audio.current) currentPlayer = null
       audio.current?.pause()
       if (audio.current) URL.revokeObjectURL(audio.current.src)
       audio.current = null
@@ -107,26 +111,63 @@ export function Listen({
           setEnded(true)
         }
       }
-      await audio.current.play()
-      setPlaying(true)
+      const player = audio.current
+      if (currentPlayer !== player) currentPlayer?.pause()
+      currentPlayer = player
+      player.onpause = () => setPlaying(false)
+      player.playbackRate = speed
+      await player.play()
+      setPlaying(!player.paused)
     })
   }
   return (
-    <button
-      type="button"
-      className="btn outline small"
-      disabled={busy}
-      onClick={toggle}
-    >
-      {playing ? <Pause /> : ended ? <RotateCcw /> : <Volume2 />}
-      {busy
-        ? 'Preparing audio…'
-        : playing
-          ? t('Pause', 'থামান', 'रोकें')
-          : ended
-            ? t('Replay', 'আবার শুনুন', 'दोबारा सुनें')
-            : t('Listen', 'শুনুন', 'सुनें')}
-    </button>
+    <span className="row playback">
+      <button
+        type="button"
+        className="btn outline small"
+        disabled={busy}
+        onClick={toggle}
+      >
+        {playing ? <Pause /> : ended ? <RotateCcw /> : <Volume2 />}
+        {busy
+          ? 'Preparing audio…'
+          : playing
+            ? t('Pause', 'থামান', 'रोकें')
+            : ended
+              ? t('Replay', 'আবার শুনুন', 'दोबारा सुनें')
+              : t('Listen', 'শুনুন', 'सुनें')}
+      </button>
+      {(playing || audio.current) && (
+        <select
+          aria-label="Playback speed"
+          value={speed}
+          onChange={(e) => {
+            const rate = Number(e.target.value)
+            setSpeed(rate)
+            if (audio.current) audio.current.playbackRate = rate
+          }}
+        >
+          {[0.75, 1, 1.25, 1.5].map((rate) => (
+            <option key={rate} value={rate}>
+              {rate}×
+            </option>
+          ))}
+        </select>
+      )}
+      {playing && (
+        <button
+          type="button"
+          className="text"
+          onClick={() => {
+            audio.current?.pause()
+            if (audio.current) audio.current.currentTime = 0
+            setEnded(true)
+          }}
+        >
+          Stop audio
+        </button>
+      )}
+    </span>
   )
 }
 export function VoiceInput({
@@ -175,6 +216,7 @@ export function VoiceInput({
     run(async () => {
       if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder)
         throw Error('Recording unavailable. Use the text field.')
+      currentPlayer?.pause()
       const id = session.current
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
       const release = () => stream.getTracks().forEach((a) => a.stop())
@@ -271,6 +313,22 @@ export function VoiceInput({
               </>
             )}
           </button>
+          {seconds >= 0 && (
+            <button
+              type="button"
+              className="text"
+              onClick={() => {
+                const r = recorder.current
+                if (r) {
+                  r.onstop = null
+                  stop()
+                  r.stream.getTracks().forEach((track) => track.stop())
+                }
+              }}
+            >
+              Cancel recording
+            </button>
+          )}
           <small>Speak · {languageNames[langCode]}</small>
           {target !== 'en' && (
             <label>
