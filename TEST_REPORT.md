@@ -1,5 +1,16 @@
 # Verification report
 
+## Current local review
+
+- Backend full suite: 237 passed, one optional PostgreSQL restart check skipped, 95% coverage. After adjusting first-practice difficulty, the targeted API and progress suites passed all 34 tests.
+- Frontend: six unit tests passed. TypeScript and Vite production build passed with a chunk size warning.
+- Isolated Chrome suite: seven passed initially. The Bengali interview recovery failed at the recommended level and the following navigation case timed out. Both passed on a fresh run after the first-observation correction.
+- A dedicated recovery-button assertion exposed an interview navigation race. After refreshing evidence before showing results and targeting the confirmation toast, the complete profile-to-reset browser case passed.
+- External calls in automated tests used mocks. Prism probability validation covers a valid distribution and an invalid one. The public model catalog lists standard access. Live inference, physical microphone quality, hosted restart and deployed feature checks remain pending.
+- Static checks covered same-origin API routing, secure hosted cookies, SQL limits, isolated PDF parsing, credential markers in the frontend build and ignored environment files. Hosted completed-response caching is disabled. Daily limits count attempts, not pages or account balance.
+
+## Historical results
+
 **Local run on 24 December 2026** · Windows x64 · Python 3.13.5 · Node.js 22.12.0 · npm 11.4.2 · installed Chrome in headless mode
 
 ## Tutor fix verification
