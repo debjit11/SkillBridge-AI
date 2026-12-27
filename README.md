@@ -139,7 +139,7 @@ Set `SARVAM_LIVE=true` and add your key to `SARVAM_API_KEY` in that file. Keep i
 |---|---|---|
 | `SARVAM_LIVE` | false | Explicit external request opt-in |
 | `SARVAM_API_KEY` | empty | Backend-only subscription credential |
-| `SARVAM_DAILY_LIMIT` | 20 | Maximum attempted calls across services per IST day, including retries. Zero disables live mode |
+| `SARVAM_DAILY_LIMIT` | 35 | Maximum attempted calls across services per IST day, including retries. Zero disables live mode |
 | `SARVAM_TIMEOUT` | 25 | HTTPX timeout in seconds per network operation |
 | `REQUESTS_PER_MINUTE` | 120 | Local API request limit per server process |
 | `DATABASE_URL` | empty | PostgreSQL connection string for hosted use |
