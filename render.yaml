@@ -6,6 +6,8 @@ services:
     region: singapore
     healthCheckPath: /healthz
     envVars:
+      - key: SARVAM_DAILY_LIMIT
+        value: "35"
       - key: DATABASE_URL
         sync: false
       - key: SARVAM_LIVE
