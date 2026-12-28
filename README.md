@@ -32,6 +32,10 @@ The app offers optional [Prism practice suggestions](https://docs.sarvam.ai/api-
 4. Review the tutor’s feedback and worked example. Complete a scored exercise to update Skill DNA.
 5. Open the skill map to see the recorded result and follow the next recommendation. Progress persists across visits in the same browser.
 
+## Day 5 verification
+
+The [Day 5 report](DAY_5_PROGRESS.md) covers the local demo, all ten browser scenarios and the limits of the voice tests.
+
 ## Day 3 delivery
 
 Learners can open a missed concept, inspect their latest evidence, practise a different question and see the resulting mastery change. The tutor supports three previous exchanges. Voice controls include recording cancellation, playback speed and stop. Document lessons support chapter selection and recall cards. Subject analytics use recorded assessments.
