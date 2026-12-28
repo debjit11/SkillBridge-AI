@@ -30,3 +30,5 @@ Assessment results are for practice. Language and accent are excluded from the i
 4. Record a short walkthrough without credentials, private résumés, unrelated browser windows or identifying learner records. Add the recording link manually if the organizer requires it.
 5. Prepare a clean source archive containing the application sources, tests, manifests, lockfiles, frontend configuration including `frontend/.npmrc`, Windows scripts, `.env.example`, `.gitignore` and documentation. Check the archive contents. Exclude `.env`, local environments, dependencies, runtime databases, caches, browser output, real learner data, recordings and credentials.
 6. Review the final text and upload only the materials you choose through the official submission process. The repository and application are public. The organizer form is a separate submission.
+
+Day 4 · Seven products previously credited according to the team. Token Factory has a distinct GLM explanation route with mocked verification. Studio and Cowork have manual handoffs. Managed Voice Agents requires configuration.
