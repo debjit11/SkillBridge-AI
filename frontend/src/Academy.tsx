@@ -588,6 +588,40 @@ function Review({ slug, task }: { slug: string; task: string }) {
   )
 }
 
+function Alternative({ slug, previous }: { slug: string; previous: string }) {
+  const { lang, health } = useUI()
+  const { busy, run } = useAction()
+  const [text, show] = useState('')
+  return (
+    <div className="stack tight">
+      <button
+        className="btn outline"
+        disabled={busy || !!text || health.used >= health.limit}
+        onClick={() =>
+          run(async () => {
+            const result = await api<{ text: string }>('lessons/alternative', {
+              slug,
+              language: lang,
+              query: previous.slice(0, 400),
+            }).finally(() => client.invalidateQueries({ queryKey: ['health'] }))
+            show(result.text)
+          })
+        }
+      >
+        {busy
+          ? 'Preparing another example…'
+          : 'Explain differently · GLM Flash'}
+      </button>
+      {text && (
+        <div role="status">
+          <p>{text}</p>
+          <Listen text={text} />
+        </div>
+      )}
+    </div>
+  )
+}
+
 function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
   const { health, t, lang } = useUI(),
     { run, busy } = useAction()
@@ -751,6 +785,11 @@ function Tutor({ concept, lesson }: { concept: Concept; lesson: Lesson }) {
           <p className="multiline">{reply.explanation}</p>
           <pre>{reply.example}</pre>
           <Listen text={reply.explanation} />
+          <Alternative
+            key={reply.explanation}
+            slug={concept.slug}
+            previous={reply.explanation}
+          />
           <Review slug={concept.slug} task={reply.next_step} />
         </div>
       )}
