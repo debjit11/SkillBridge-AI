@@ -1,12 +1,12 @@
 # Sarvam integration feedback · Engineering draft
 
-**Evidence as of 25 December 2026** — Code inspection and isolated tests with synthetic responses. Live testing awaits authorization. This document records integration experience and leaves service quality open.
+All three live checks returned HTTP 200 on [SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com). Help directed a learner to the Python roadmap. Bulbul generated 1.536 seconds of 16 kHz WAV audio. Saaras transcribed "I am learning Python today." exactly. The shared attempt counter rose from 0 to 3 of 20. This English synthetic sample covers the Help workflow and speech round trip. Human microphone input, Hindi and Bengali speech, and interview generation still need live evaluation.
 
-| Product | Implementation and local test findings | Evidence still needed |
+| Product | Implementation and local test findings | Additional evaluation |
 |---|---|---|
-| Sarvam LLM | The tutor expects explanation, example and next step. The parser accepts valid JSON inside Markdown fences and rejects missing or blank fields. Interview coaching uses a separate model configuration. | A real structured response, language fit and any provider error code |
-| Saaras v4 | The browser converts a recording into mono 16 kHz PCM WAV. Tests exercise editable transcripts and rejection of invalid audio. | Actual transcription compared with a known phrase, including technical vocabulary |
-| Bulbul v3 | The adapter decodes base64 WAV audio, checks the frame count and caches repeated requests. Browser playback controls were tested with simulated audio. | A real decodable recording and a human listening assessment |
+| Sarvam LLM | The tutor expects explanation, example and next step. The parser accepts valid JSON inside Markdown fences and rejects missing or blank fields. Interview coaching uses a separate model configuration. | Multilingual lesson generation and interview feedback |
+| Saaras v4 | The browser converts a recording into mono 16 kHz PCM WAV. Tests exercise editable transcripts and rejection of invalid audio. | Human recordings with technical vocabulary |
+| Bulbul v3 | The adapter decodes base64 WAV audio, checks the frame count and caches repeated requests. Browser playback controls were tested with simulated audio. | Human listening assessment |
 
 ## Developer experience
 
@@ -19,7 +19,3 @@ Earlier screenshots showed a connection failure and an unusable-response message
 The interface checks covered English, Bengali and Hindi. They provide no basis for ranking live multilingual quality. No direct review of current vendor documentation was performed during this offline audit.
 
 Suggested documentation additions include a model-by-model table of supported JSON modes, a complete browser microphone to WAV conversion example and a short round-trip example with sample rate, channel count and codec. A troubleshooting example showing how to distinguish malformed content, quota errors and transport timeouts would help developers avoid unnecessary retries.
-
-## Pending live check
-
-Use one synthetic lesson question and one short Bulbul phrase. Pass the generated audio in memory to Saaras. Check the lesson fields, WAV duration and the transcript against the phrase. Stop on a credit error. Record only sanitized observations. A synthesized voice round trip does not establish recognition quality for human speakers.

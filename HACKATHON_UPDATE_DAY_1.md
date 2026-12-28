@@ -16,8 +16,8 @@ A student can miss an interview question and still have no idea what to study. S
 
 Across local runs, 224 distinct backend tests passed, including disposable PostgreSQL checks. Six React tests and seven Chrome tests passed. Desktop and mobile browser checks covered translated screens and a learner revisiting an interview mistake through Skill DNA and revision.
 
-The Sarvam LLM, Saaras speech recognition and Bulbul voice generation integrations passed simulated contract checks. All three live checks are pending approval. The demo can use typed practice and local scoring. No live service result is claimed.
+All three live checks returned HTTP 200 on [SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com). Help directed a learner to the Python roadmap. Bulbul generated 1.536 seconds of 16 kHz WAV audio. Saaras transcribed "I am learning Python today." exactly. The shared attempt counter rose from 0 to 3 of 20. This English synthetic sample covers the Help workflow and speech round trip. Human microphone input, Hindi and Bengali speech, and interview generation still need live evaluation.
 
 ## Remaining work
 
-Verify the three live calls within the existing credit allowance, collect native-speaker feedback and test the hosted demo with independent browsers. The repository link is the planned destination. Publication and live deployment remain pending.
+Collect native-speaker feedback and test the hosted demo with independent browsers. The app is deployed from GitHub on Render with Neon PostgreSQL.
