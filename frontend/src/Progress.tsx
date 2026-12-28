@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   Flame,
@@ -443,6 +443,92 @@ export function DNA() {
     </div>
   )
 }
+function RevisionResources() {
+  const d = useData()
+  const [audio, setAudio] = useState(''),
+    [error, setError] = useState('')
+  useEffect(
+    () => () => {
+      if (audio) URL.revokeObjectURL(audio)
+    },
+    [audio],
+  )
+  const weak = d.concepts
+    .filter((c) => c.status === 'weak')
+    .map((c) => c.title)
+    .slice(0, 5)
+  const due = d.concepts
+    .filter((c) => c.due && c.due <= d.today)
+    .map((c) => c.title)
+    .slice(0, 5)
+  const brief = [
+    'Create a five-day study plan with one exercise and one review each day.',
+    'Learning language: ' + d.profile.language,
+    'Course: ' + d.profile.course,
+    'Recent practice scores: ' +
+      (d.history
+        .slice(0, 3)
+        .map((e) => e.score + '%')
+        .join(', ') || 'No attempts yet'),
+    'Weak topics: ' + (weak.join(', ') || 'None identified'),
+    'Due for review: ' + (due.join(', ') || 'None today'),
+    'Next concept: ' + d.next,
+    'Include one interview rehearsal toward the end of the week.',
+  ].join('\n')
+  return (
+    <details className="card stack">
+      <summary>Study plan and revision audio</summary>
+      <label>
+        Study brief for Cowork
+        <textarea
+          readOnly
+          value={brief}
+          rows={7}
+          onFocus={(e) => e.target.select()}
+        />
+      </label>
+      <small>
+        Select and copy the brief into your own Cowork chat. Review the learning
+        information before sharing.
+      </small>
+      <label>
+        Listen to a Content Studio WAV export
+        <input
+          type="file"
+          accept=".wav,audio/wav"
+          onChange={async (e) => {
+            const file = e.target.files?.[0]
+            setError('')
+            setAudio('')
+            if (!file) return
+            if (file.size > 25_000_000) {
+              setError('Choose a WAV under 25 MB.')
+              return
+            }
+            const header = await file.slice(0, 12).text()
+            if (!header.startsWith('RIFF') || header.slice(8, 12) !== 'WAVE') {
+              setError('Choose a WAV audio export.')
+              return
+            }
+            setAudio(URL.createObjectURL(file))
+          }}
+        />
+      </label>
+      <small>
+        Choose an authorized educational recording. Playback stays in this
+        browser.
+      </small>
+      {audio && (
+        <audio
+          controls
+          src={audio}
+          onError={() => setError('The browser could not play this audio.')}
+        />
+      )}
+      {error && <p role="alert">{error}</p>}
+    </details>
+  )
+}
 export function Revision() {
   const { t } = useUI(),
     d = useData()
@@ -456,6 +542,7 @@ export function Revision() {
         eyebrow={d.today + ' · IST'}
         title={t('Revision center', 'পুনরাবৃত্তি', 'पुनरावृत्ति')}
       />
+      <RevisionResources />
       <div className="duo">
         <div className="card stack">
           <h2>{t('Due today', 'আজকের কাজ', 'आज के कार्य')}</h2>
