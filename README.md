@@ -190,14 +190,15 @@ flowchart TD
   Lesson -->|scored answer on a relevant concept| Learning
   API --> Tutor["Sarvam 105B tutor with up to three prior turns"]
   API -->|Explain differently| Flash["Token Factory: GLM-5.3 Flash"]
-  UI --> RevisionTools["Local WAV playback and copyable Cowork study brief"]
+  Studio["Content Studio"] -->|learner selects exported WAV| UI
+  UI -->|learner copies study brief| Cowork["Cowork chat"]
   Coach -->|question generation and feedback| Tutor
   Coach -->|scored interview answers| Learning
   Learning -->|mastery and latest unresolved mistake| Tutor
   Learning -->|missed concept| Recovery["Mistake to Mastery: example and fresh exercise"]
   Recovery -->|graded reassessment| Learning
   API -->|optional practice focus after feedback| Prism["Sarvam Prism: practice suggestion"]
-  API --> Speech["Saaras transcription, Dictate cleanup, Bulbul narration"]
+  API --> Speech["Saaras transcription, optional Dictate cleanup, Bulbul narration"]
   API --> Translate["Mayura translation"]
 ```
 
