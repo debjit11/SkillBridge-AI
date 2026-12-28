@@ -374,3 +374,28 @@ def test_prism_focus(build, weight):
             ai.focus("What is a loop?", "A constant")
     else:
         assert "definitions" in ai.focus("What is a loop?", "A constant")
+
+
+@pytest.mark.parametrize(
+    "finish, content",
+    [("stop", "Count items using a loop."), ("length", "partial"), ("stop", " ")],
+)
+def test_alternative_model_contract(build, finish, content):
+    def handler(request):
+        assert request.url.path == "/v2/chat/completions"
+        payload = json.loads(request.content)
+        assert payload["model"] == "glm5.3-flash"
+        assert json.loads(payload["messages"][1]["content"])["topic"] == "loops"
+        return httpx.Response(
+            200,
+            json={
+                "choices": [{"message": {"content": content}, "finish_reason": finish}]
+            },
+        )
+
+    provider = build(handler)
+    if finish == "stop" and content.strip():
+        assert provider.alternative({"topic": "loops"}) == content
+    else:
+        with pytest.raises(ProviderError):
+            provider.alternative({"topic": "loops"})
