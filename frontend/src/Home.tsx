@@ -325,12 +325,16 @@ export function ProfileForm({ edit = false }: { edit?: boolean }) {
         <LargeText />
         <p className="help">
           {!['localhost', '127.0.0.1'].includes(location.hostname)
-          ? t('Your progress is saved for this browser. Use the same browser to return to your profile.', 'আপনার অগ্রগতি এই ব্রাউজারের জন্য সংরক্ষিত হয়।', 'आपकी प्रगति इस ब्राउज़र के लिए सहेजी जाती है।')
-          : t(
-            'One learner per device. Progress is stored in a local SQLite database.',
-            'এক ডিভাইসে এক জন শিক্ষার্থী। তথ্য স্থানীয় SQLite-এ থাকবে।',
-            'एक डिवाइस पर एक विद्यार्थी। प्रगति स्थानीय SQLite में रहेगी।',
-          )}
+            ? t(
+                'Your progress is saved for this browser. Use the same browser to return to your profile.',
+                'আপনার অগ্রগতি এই ব্রাউজারের জন্য সংরক্ষিত হয়।',
+                'आपकी प्रगति इस ब्राउज़र के लिए सहेजी जाती है।',
+              )
+            : t(
+                'One learner per device. Progress is stored in a local SQLite database.',
+                'এক ডিভাইসে এক জন শিক্ষার্থী। তথ্য স্থানীয় SQLite-এ থাকবে।',
+                'एक डिवाइस पर एक विद्यार्थी। प्रगति स्थानीय SQLite में रहेगी।',
+              )}
         </p>
         <button
           className="btn"
@@ -432,12 +436,16 @@ export function About() {
       <Status />
       <p>
         {!['localhost', '127.0.0.1'].includes(location.hostname)
-          ? t('Your progress is saved for this browser. Use the same browser to return to your profile.', 'আপনার অগ্রগতি এই ব্রাউজারের জন্য সংরক্ষিত হয়।', 'आपकी प्रगति इस ब्राउज़र के लिए सहेजी जाती है।')
+          ? t(
+              'Your progress is saved for this browser. Use the same browser to return to your profile.',
+              'আপনার অগ্রগতি এই ব্রাউজারের জন্য সংরক্ষিত হয়।',
+              'आपकी प्रगति इस ब्राउज़र के लिए सहेजी जाती है।',
+            )
           : t(
-          'Built for Indian students and job seekers. This local, single-learner tool uses practice evidence to suggest what to study next. Anyone with access to this computer can view the profile.',
-          'ভারতীয় ছাত্রছাত্রী ও চাকরিপ্রার্থীদের জন্য। অনুশীলনের ফলে পরের পাঠ নির্ধারিত হয়। এই কম্পিউটারে অন্যরাও তথ্য দেখতে পারেন।',
-          'भारतीय छात्रों और नौकरी चाहने वालों के लिए। अभ्यास से अगला पाठ तय होता है। इस कंप्यूटर का उपयोग करने वाले अन्य लोग भी प्रोफ़ाइल देख सकते हैं।',
-        )}
+              'Built for Indian students and job seekers. This local, single-learner tool uses practice evidence to suggest what to study next. Anyone with access to this computer can view the profile.',
+              'ভারতীয় ছাত্রছাত্রী ও চাকরিপ্রার্থীদের জন্য। অনুশীলনের ফলে পরের পাঠ নির্ধারিত হয়। এই কম্পিউটারে অন্যরাও তথ্য দেখতে পারেন।',
+              'भारतीय छात्रों और नौकरी चाहने वालों के लिए। अभ्यास से अगला पाठ तय होता है। इस कंप्यूटर का उपयोग करने वाले अन्य लोग भी प्रोफ़ाइल देख सकते हैं।',
+            )}
       </p>
       <h3>{t('Privacy and voice', 'গোপনীয়তা ও কণ্ঠ', 'गोपनीयता और आवाज़')}</h3>
       <p>
