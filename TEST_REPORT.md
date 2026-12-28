@@ -1,5 +1,9 @@
 # Verification report
 
+## Day 4 verification
+
+240 backend tests passed, one PostgreSQL check skipped. Six unit tests passed. Nine browser cases passed together, and one new revision handoff case passed separately. TypeScript, production build and Ruff passed. The model response and browser tutor routes were mocked. See [Day 4](DAY_4_PROGRESS.md) for access limits.
+
 ## Current local review
 
 - Backend full suite: 237 passed, one optional PostgreSQL restart check skipped, 95% coverage. After adjusting first-practice difficulty, the targeted API and progress suites passed all 34 tests.
