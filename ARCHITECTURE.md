@@ -84,3 +84,7 @@ Workplace conversations use one communication node, including HR evidence. The l
 ## Evaluation boundaries
 
 No model is trained on this installation. The deterministic rubric is a reproducible baseline. Fixtures include independent SQL datasets and generated provider responses. No empirical accuracy or learning-gain claims follow from test coverage. For a later validation study, obtain consent, remove identifiers, split by learner, hold out later sessions chronologically, keep paraphrases of each question together and compare independent bilingual graders with both local and AI scoring. Measure concept agreement, missed gaps, language disparities and overconfident mastery. Keep the local baseline available by disabling live mode.
+
+## Day 4 routing
+
+The tutor retains its primary 105B answer. An explicit alternative request uses the same backend budget and HTTP client with GLM-5.3 Flash. Revision tools handle authorized WAV exports and study briefs in the browser.
