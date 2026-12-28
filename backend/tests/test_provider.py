@@ -192,7 +192,10 @@ def test_chat_contract_validation_and_cache(build, tmp_path):
     assert b"private content" not in (tmp_path / "usage.sqlite3").read_bytes()
 
 
-@pytest.mark.parametrize("content", ["not JSON", '{"text":7}', '{"other":"field"}'])
+@pytest.mark.parametrize(
+    "content",
+    ["not JSON", '{"text":7}', '{"other":"field"}', "null", '[{"text":"lesson"}]'],
+)
 def test_chat_rejects_malformed_or_invalid_responses(build, content):
     provider = build(lambda req: answer(content))
     with pytest.raises(ProviderError) as caught:

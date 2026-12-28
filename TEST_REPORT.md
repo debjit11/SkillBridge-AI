@@ -67,3 +67,7 @@ No live provider calls were made. Live mode was disabled throughout. The voice t
 
 ## Hosting preparation
 Frontend build and isolated navigation test passed. Backend suite had 222 passes and a Windows sandbox failure starting temporary PostgreSQL. Both hosting tests then passed outside the sandbox using disposable PostgreSQL 18, including restart persistence. Ruff passed. Docker daemon unavailable. No deployment yet.
+
+## 29 December 2026 — Provider response validation
+
+The mocked chat tests now cover JSON null and an array containing an otherwise valid lesson. Both cases returned the expected 502 provider error. All 52 tests in `backend/tests/test_provider.py` passed, and Ruff passed for that file.
