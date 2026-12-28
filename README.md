@@ -78,7 +78,27 @@ In interview setup, cloud résumé extraction is optional. Review recognized ski
 
 A live one-page PDF yielded “A Python loop repeats a task. range(3) produces 0, 1, 2.” The local app used that text with live 105B to generate and score a question.
 
-## Six Sarvam integrations
+## Day 4 · Intelligent AI Learning Router
+
+After a tutor response, select **Explain differently** for a worked example from GLM-5.3 Flash through Token Factory. The primary explanation stays available if the second request fails. The alternative consumes one additional request when served successfully without retries. In Revision, open **Study plan and revision audio** to copy a study brief or play an authorized Content Studio WAV export locally.
+
+Debjit Das · SoloNeuron · Learn without language barriers. [Repository](https://github.com/debjit11/SkillBridge-AI) · [Recorded walkthrough](https://youtu.be/ha7_-WJQ4hs) · [Day 4 verification](DAY_4_PROGRESS.md)
+
+| Product | Learning feature | Verification | Implementation |
+|---|---|---|---|
+| Sarvam 105B | Personalized lessons, interview coaching and feedback | Historical live checks | `provider.py`, `main.py` |
+| Saaras | Editable voice answers | Historical live checks with synthetic speech | `provider.py`, `Voice.tsx` |
+| Bulbul | Lesson and feedback narration | Historical live audio | `provider.py`, `Voice.tsx` |
+| Dictate | Optional cleaned transcription | Historical live Tamil check | `provider.py`, `Voice.tsx` |
+| Mayura | Translate explanations and transcripts | Historical live Bengali and Kannada | `provider.py`, `Academy.tsx` |
+| Document AI | Parse materials for lessons and quizzes | Historical live PDF | `documents.py`, `Documents.tsx` |
+| Prism | Suggest a practice focus | Implemented and mock-tested; organizer credit reported | `provider.py`, `Academy.tsx` |
+| Token Factory | GLM-5.3 Flash alternative technical explanation | Implemented and mock-tested; account inference pending | `provider.py`, `main.py`, `Academy.tsx` |
+| Voice Agents | Managed live teacher | Blocked pending configured agent and authorized access | No managed integration |
+| Content Studio | Play an authorized exported WAV in revision | Local file handoff; Studio account export unverified | `Progress.tsx` |
+| Cowork | Copy an evidence-based study brief into chat | Manual handoff; no workspace connection | `Progress.tsx` |
+
+### Previously live-tested services
 
 | Service | Role in SkillBridge |
 |---|---|
@@ -169,6 +189,8 @@ flowchart TD
   Parse -->|study text preview| Lesson["Document lesson and quiz via Sarvam 105B"]
   Lesson -->|scored answer on a relevant concept| Learning
   API --> Tutor["Sarvam 105B tutor with up to three prior turns"]
+  API -->|Explain differently| Flash["Token Factory: GLM-5.3 Flash"]
+  UI --> RevisionTools["Local WAV playback and copyable Cowork study brief"]
   Coach -->|question generation and feedback| Tutor
   Coach -->|scored interview answers| Learning
   Learning -->|mastery and latest unresolved mistake| Tutor
