@@ -39,5 +39,9 @@ test('revision offers a selectable study brief and local WAV playback', async ({
   wav.writeUInt16LE(16,34);wav.write('data',36);wav.writeUInt32LE(wav.length-44,40)
   await upload.setInputFiles({name:'revision.wav',mimeType:'audio/wav',buffer:wav})
   await expect(page.locator('audio')).toHaveAttribute('src',/^blob:/)
-  await expect.poll(()=>page.locator('audio').evaluate(a=>a.duration)).toBeCloseTo(0.1)
+  await expect.poll(() =>
+    page.locator('audio').evaluate(element =>
+      element instanceof HTMLAudioElement ? element.duration : Number.NaN,
+    ),
+  ).toBeCloseTo(0.1)
 })
