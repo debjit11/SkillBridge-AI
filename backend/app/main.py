@@ -422,6 +422,28 @@ def create_app(settings: Settings | None = None):
             raise HTTPException(422, "Choose a regional language and English text.")
         return {"text": ai.translate(data.text, data.language)}
 
+    @app.post("/api/lessons/alternative")
+    def alternative(data: s.Tutor, db: DB, user: User, ai: AI):
+        if data.slug not in CONCEPTS:
+            raise HTTPException(404, "Unknown concept.")
+        topic = next(
+            c
+            for c in learning.dashboard(db, user)["concepts"]
+            if c["slug"] == data.slug
+        )
+        base = lesson(data.slug, data.language, topic["level"])
+        return {
+            "text": ai.alternative(
+                {
+                    "topic": data.slug,
+                    "objective": base["objective"],
+                    "previous": data.query,
+                    "level": topic["level"],
+                    "language": s.LANGUAGES[data.language],
+                }
+            )
+        }
+
     @app.post("/api/lessons/focus")
     def focus(data: s.Review, user: User, ai: AI):
         if data.slug not in CONCEPTS:
