@@ -50,6 +50,9 @@ test('Tutor shows the source, preserves the question and updates the last attemp
   await input.fill('What is a loop?')
   await generate.click()
   await expect(page.getByText('Sarvam-এর উত্তর')).toBeVisible()
+  await page.route('**/api/lessons/alternative',route=>route.fulfill({json:{text:'Alternative loop example'}}))
+  await page.getByRole('button',{name:/Explain differently/}).click()
+  await expect(page.getByText('Alternative loop example')).toBeVisible()
   await page.locator('.ai-practice textarea').fill('range(5)')
   await page
     .getByRole('button', { name: 'Send answer to Sarvam for feedback' })
