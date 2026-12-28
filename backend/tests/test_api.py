@@ -716,7 +716,7 @@ def test_regional_practice(client, tmp_path, lang):
             assert wav in request.content and (code + "-IN").encode() in request.content
             return httpx.Response(200, json={"text": "three"})
         assert request.url.path == "/v2/chat/completions"
-        reply = dict(explanation="review", example="range(3)", next_step="Count?")
+        reply = {"explanation": "review", "example": "range(3)", "next_step": "Count?"}
         return httpx.Response(
             200, json={"choices": [{"message": {"content": json.dumps(reply)}}]}
         )
@@ -732,7 +732,12 @@ def test_regional_practice(client, tmp_path, lang):
             files={"file": ("answer.wav", wav, "audio/wav")},
         )
     )
-    data = dict(slug="loops", language=lang, task="Count?", answer=voice["transcript"])
+    data = {
+        "slug": "loops",
+        "language": lang,
+        "task": "Count?",
+        "answer": voice["transcript"],
+    }
     assert (
         result(client.post("/api/lessons/review", json=data))["explanation"] == "review"
     )
