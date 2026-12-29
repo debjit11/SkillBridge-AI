@@ -22,6 +22,7 @@ import {
   RotateCw,
   NotebookPen,
   ChartNoAxesCombined,
+  FileText,
   History,
   Settings2,
   Info,
@@ -30,7 +31,19 @@ import {
 } from 'lucide-react'
 import { Home, ProfileForm, About } from './Home'
 import { HelpChat } from './HelpChat'
-import { Academy, LessonPage, Diagnostic, Practice } from './Academy'
+const Academy = lazy(() =>
+  import('./Academy').then((m) => ({ default: m.Academy })),
+)
+const LessonPage = lazy(() =>
+  import('./Academy').then((m) => ({ default: m.LessonPage })),
+)
+const Diagnostic = lazy(() =>
+  import('./Academy').then((m) => ({ default: m.Diagnostic })),
+)
+const Practice = lazy(() =>
+  import('./Academy').then((m) => ({ default: m.Practice })),
+)
+const LearningReport = lazy(() => import('./LearningReport'))
 const Configure = lazy(() =>
   import('./Interview').then((m) => ({ default: m.Configure })),
 )
@@ -101,6 +114,11 @@ function Shell() {
       t('Mistake notebook', 'ভুলের খাতা', 'गलतियों की कॉपी'),
     ],
     ['/analytics', ChartNoAxesCombined, t('Analytics', 'বিশ্লেষণ', 'विश्लेषण')],
+    [
+      '/report',
+      FileText,
+      t('Learning report', 'শেখার প্রতিবেদন', 'सीखने की रिपोर्ट'),
+    ],
     ['/history', History, t('Session history', 'ইতিহাস', 'इतिहास')],
     ['/settings', Settings2, t('Settings', 'সেটিংস', 'सेटिंग्स')],
     ['/about', Info, t('About', 'পরিচিতি', 'परिचय')],
@@ -257,7 +275,8 @@ function App() {
         lang,
         change,
         notify,
-        t: (a, b, c) => (lang === 'hi' ? c : lang === 'bn' ? b : regional(lang, a)),
+        t: (a, b, c) =>
+          lang === 'hi' ? c : lang === 'bn' ? b : regional(lang, a),
       }}
     >
       <a className="skip" href="#main">
@@ -294,6 +313,7 @@ function App() {
           <Route path="revision" element={<Revision />} />
           <Route path="mistakes" element={<Mistakes />} />
           <Route path="analytics" element={<Analytics />} />
+          <Route path="report" element={<LearningReport />} />
           <Route path="history" element={<HistoryPage />} />
           <Route path="settings" element={<ProfileForm edit />} />
         </Route>

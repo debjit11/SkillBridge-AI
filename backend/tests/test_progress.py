@@ -60,6 +60,21 @@ def test_scheduled_review_and_prerequisite(tmp_path):
             cached = session.get(db.Lesson, ("functions", "hi", 1))
             assert cached and cached.content["objective"]
             assert learning.dashboard(session, user)["reason"] == "mistake"
+            learning.record(
+                session,
+                user.id,
+                "functions",
+                "practice",
+                1,
+                0,
+                False,
+                "repeat-miss",
+                "prompt",
+                "focus",
+            )
+            retry = learning.dashboard(session, user)
+            assert retry["reason"] == "prerequisite"
+            assert retry["next"] == "operators"
     finally:
         engine.dispose()
 

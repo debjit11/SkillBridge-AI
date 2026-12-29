@@ -139,6 +139,14 @@ def test_offline_no_api_requests(build):
         ("bn", "roopa", "আমি শিখছি"),
         ("hi", "priya", "मैं सीख रही हूँ"),
         ("en", "ishita", "I am learning"),
+        ("ta", "priya", "நான் கற்கிறேன்"),
+        ("te", "priya", "నేను నేర్చుకుంటున్నాను"),
+        ("kn", "priya", "ನಾನು ಕಲಿಯುತ್ತಿದ್ದೇನೆ"),
+        ("ml", "priya", "ഞാൻ പഠിക്കുന്നു"),
+        ("mr", "priya", "मी शिकत आहे"),
+        ("gu", "priya", "હું શીખી રહ્યો છું"),
+        ("pa", "priya", "ਮੈਂ ਸਿੱਖ ਰਿਹਾ ਹਾਂ"),
+        ("od", "priya", "ମୁଁ ଶିଖୁଛି"),
     ],
 )
 def test_speech_format_languages_and_replay(build, lang, speaker, text):

@@ -154,8 +154,11 @@ export function Home() {
                 </button>
               </div>
               <small>
-                Explore demo uses sample progress. Open a lesson and choose
-                Generate explanation when live AI is available.
+                {t(
+                  'Try a sample lesson, answer a question, then open Skill DNA and your learning report. Demo progress stays separate.',
+                  'নমুনা পাঠে উত্তর দিন, তারপর Skill DNA ও শেখার প্রতিবেদন দেখুন। ডেমোর অগ্রগতি আলাদা থাকে।',
+                  'नमूना पाठ में उत्तर दें, फिर Skill DNA और सीखने की रिपोर्ट देखें। डेमो की प्रगति अलग रहती है।',
+                )}
               </small>
             </motion.div>
             <TutorArt />

@@ -334,6 +334,13 @@ def dashboard(session: Session, user: m.User) -> dict:
             if concepts[key]["misses"] >= 2:
                 for req in concepts[key]["requires"]:
                     if (concepts[req]["score"] or 0) < 45:
+                        # Interviews can expose gaps several lessons ahead.
+                        while concepts[req]["status"] == "locked":
+                            req = next(
+                                parent
+                                for parent in concepts[req]["requires"]
+                                if (concepts[parent]["score"] or 0) < 45
+                            )
                         return req, "prerequisite"
             return key, "mistake"
         for key, info in concepts.items():
@@ -350,7 +357,8 @@ def dashboard(session: Session, user: m.User) -> dict:
                 and concepts[key]["score"] is None
             ):
                 return key, "next"
-        return min(track, key=lambda k: concepts[k]["score"] or 0), "practice"
+        available = (k for k in track if concepts[k]["status"] != "locked")
+        return min(available, key=lambda k: concepts[k]["score"] or 0), "practice"
 
     key, reason = recommend()
     days = [a["date"][:10] for a in history]

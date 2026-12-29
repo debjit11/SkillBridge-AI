@@ -22,6 +22,12 @@ test('Welcome, translated onboarding and responsive local demo', async ({
   await page.getByText('डेमो देखें').click()
   await expect(page.getByText(/স্বাগতম/)).toBeVisible()
   await snap(page, 'demo-mobile')
+  await page.locator('main a[href="/report"]').click()
+  await expect(page.locator('.learning-report header')).toContainText('DEMO')
+  await expect(page.locator('.learning-report li')).toHaveCount(7)
+  await snap(page, 'report-mobile')
+  await page.getByRole('button', { name: 'Menu', exact: true }).click()
+  await page.locator('aside a[href="/dashboard"]').click()
   await page.getByRole('button', { name: 'Menu', exact: true }).click()
   await page.getByRole('link', { name: 'AI Skill DNA', exact: true }).click()
   await expect(
@@ -102,6 +108,26 @@ test('Profile, assessment, Python, SQL, interview gap recovery, revision and res
   await snap(page, 'analytics')
   await page.reload()
   await expect(page.getByText('Interview scores')).toBeVisible()
+  await page.locator('aside a[href="/report"]').click()
+  const report = page.locator('.learning-report')
+  await expect(report).toContainText('Latest completed score')
+  await expect(report).not.toContainText('DEMO')
+  await page.evaluate(() => {
+    window.print = () => {
+      document.title = 'Print requested'
+    }
+  })
+  await report.getByRole('button', { name: 'Print / Save as PDF' }).click()
+  await expect(page).toHaveTitle('Print requested')
+  await page.emulateMedia({ media: 'print' })
+  await expect(page.locator('aside')).toBeHidden()
+  await expect(report.locator('li')).toHaveCount(7)
+  const pdf = await page.pdf({
+    format: 'A4',
+    path: '../runtime/report-test.pdf',
+  })
+  expect(pdf.subarray(0, 5).toString()).toBe('%PDF-')
+  await page.emulateMedia({ media: 'screen' })
   await page.getByRole('link', { name: 'Settings' }).click()
   await page.getByText('Delete profile and history').click()
   await page.getByText('Permanently delete').click()

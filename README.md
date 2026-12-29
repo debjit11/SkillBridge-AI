@@ -4,7 +4,24 @@ SkillBridge AI helps learners practise Python, SQL and machine learning in their
 
 **SoloNeuron** · Learn a New Skill · Sarvam AI Year-End Hackathon 2026
 
-[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/)
+[Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/) · [Recorded walkthrough](https://youtu.be/ha7_-WJQ4hs) · [Day 5 release notes](DAY_5_PROGRESS.md)
+
+Students and career changers often know they missed an interview question but have no clear way to practise the underlying skill. SkillBridge connects that answer to a lesson and a fresh attempt. A learner can then check whether their score changed and take a practice plan offline.
+
+## Try it in a minute
+
+Choose **Explore demo** for a separate Bengali sample profile. Change the language in the top bar if needed. Open the suggested lesson, read its example and submit a quiz answer. Visit **AI Skill DNA** and then **Learning report**. For personal progress, exit the demo and select **Start learning**. Live narration and generated explanations are optional and use shared credits.
+
+## AI Learning Report
+
+Open **Learning report** from the dashboard, Skill DNA or navigation. The report uses saved dashboard data and the adaptive recommendation engine. It makes no new model call. Choose **Print / Save as PDF**, select the browser's PDF destination and review the preview before saving. The file includes your profile name and scores. Keep it private.
+
+- Average mastery covers scored concepts. Each repeated topic shows first and latest mastery, including decreases. A single attempt provides no trend.
+- Exercises count practice and quiz submissions. Accuracy counts fully correct diagnostic and quiz answers divided by all such answers, including retries. A dash means no eligible evidence.
+- The report counts open and resolved mistakes and shows the latest completed interview score. An earlier result appears for a matching role, format, language and difficulty.
+- The seven-day roadmap starts with the current recommendation, revisits a gap, introduces an available course topic where possible and ends with a Skill DNA review. It adapts as evidence changes. Days are suggestions, never recorded as completed just by opening the plan.
+
+Report instructions are available in English, Bengali and Hindi. Other languages may show English fallback labels. The demo report is marked **DEMO** and includes seeded mastery. Seed events do not count as exercise submissions or quiz answers.
 
 ![Kannada dashboard with sample learner progress and a recommended lesson](docs/images/dashboard-kannada.png)
 
@@ -31,10 +48,6 @@ The app offers optional [Prism practice suggestions](https://docs.sarvam.ai/api-
 3. Listen to the explanation and answer a practice question by voice or text.
 4. Review the tutor’s feedback and worked example. Complete a scored exercise to update Skill DNA.
 5. Open the skill map to see the recorded result and follow the next recommendation. Progress persists across visits in the same browser.
-
-## Day 5 verification
-
-The [Day 5 report](DAY_5_PROGRESS.md) covers the local demo, all ten browser scenarios and the limits of the voice tests.
 
 ## Day 3 delivery
 
@@ -182,6 +195,9 @@ Local progress lives in `runtime/learning.sqlite3` by default. The demo profile 
 flowchart TD
   UI["React / TypeScript / Vite"] --> API["FastAPI / Uvicorn"]
   API --> Learning["Assessments, Skill DNA and revision"]
+  Learning -->|learner dashboard| Report["Browser: AI Learning Report and seven-day roadmap"]
+  Report -->|print locally| Export["Save as PDF"]
+  Report -->|suggested practice| UI
   Learning --> SQL["Disposable SQLite practice datasets"]
   Learning --> DB["SQLAlchemy: SQLite locally, PostgreSQL on Render"]
   API --> Coach["Interviews and workplace coaching"]
@@ -233,3 +249,7 @@ Use the included [Render Blueprint](render.yaml) and [Dockerfile](Dockerfile). C
 ## Limits
 
 Practice estimates guide study. They do not predict hiring outcomes or measure accent. Local rubrics can miss paraphrases, and generated feedback can be incorrect. Live tests have covered selected examples in Tamil, Bengali and Kannada. The remaining language choices have not all been verified with live speech.
+
+## Future improvements
+
+Extend report translations, compare real microphone recordings across languages with consent and check print layouts on additional mobile browsers. Evaluate longer histories before adding server-side aggregation.

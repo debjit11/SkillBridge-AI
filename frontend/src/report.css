@@ -1,0 +1,106 @@
+.learning-report {
+  overflow-wrap: anywhere;
+}
+.learning-report header {
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+.learning-report dl {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(10rem, 100%), 1fr));
+  gap: 1rem;
+  margin: 0;
+}
+.learning-report dd {
+  margin: 0;
+  font-size: 1.55rem;
+  font-weight: 800;
+}
+.learning-report .skill-line {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(3rem, 1fr) 4ch;
+  align-items: center;
+  gap: 0.75rem;
+}
+.learning-report progress {
+  width: 100%;
+  accent-color: var(--primary, #245ec2);
+}
+.learning-report a:not(.btn) {
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.learning-report ol {
+  padding-inline-start: 1.5rem;
+  margin: 0;
+}
+.learning-report li {
+  padding: 0.35rem 0;
+}
+.learning-report :focus-visible {
+  outline: 3px solid currentColor;
+  outline-offset: 3px;
+}
+@media screen and (max-width: 640px) {
+  body:has(.learning-report) .help-widget {
+    position: static;
+    margin: 1rem;
+  }
+  .learning-report dl {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media print {
+  body:has(.learning-report)
+    :is(aside, .app-bar, .demo, .help-widget, .btn, .toast, .skip, .veil) {
+    display: none !important;
+  }
+  body:has(.learning-report),
+  body:has(.learning-report)
+    :is(#root, .app-shell, .workspace, .content, .learning-report, .card) {
+    display: block !important;
+    margin: 0 !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+    height: auto !important;
+    overflow: visible !important;
+    width: auto !important;
+    max-width: none !important;
+    background: white !important;
+    border: none !important;
+    box-shadow: none !important;
+  }
+  .learning-report * {
+    color: #111 !important;
+    font-size: 10pt;
+    line-height: 1.35;
+  }
+  .learning-report h1 {
+    font-size: 20pt;
+  }
+  .learning-report h2 {
+    font-size: 14pt;
+  }
+  .learning-report h3,
+  .learning-report h2 {
+    break-after: avoid;
+    margin-top: 10pt;
+  }
+  .learning-report section.card {
+    margin-top: 12pt !important;
+  }
+  .learning-report dl {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .learning-report li,
+  .learning-report .skill-line,
+  .learning-report dl {
+    break-inside: avoid;
+  }
+  .learning-report p {
+    margin: 3pt 0;
+  }
+  .learning-report li {
+    padding: 2pt 0;
+  }
+}

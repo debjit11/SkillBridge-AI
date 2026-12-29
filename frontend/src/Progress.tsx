@@ -98,9 +98,14 @@ export function DashboardPage() {
         eyebrow={tracks[p.course] + ' · ' + p.goal}
         title={t('Welcome, ', 'স্বাগতম, ', 'स्वागत है, ') + p.name}
       >
-        <Action secondary to={'/course/' + p.course}>
-          {t('My roadmap', 'শেখার পথ', 'मेरी योजना')}
-        </Action>
+        <div className="row">
+          <Action secondary to={'/course/' + p.course}>
+            {t('My roadmap', 'শেখার পথ', 'मेरी योजना')}
+          </Action>
+          <Action secondary to="/report">
+            {t('Learning report', 'শেখার প্রতিবেদন', 'सीखने की रिपोर्ट')}
+          </Action>
+        </div>
       </Title>
       {d.diagnostic.length > 0 && (
         <Action secondary to="/diagnostic">
@@ -108,17 +113,22 @@ export function DashboardPage() {
         </Action>
       )}
       {p.demo && (
-        <details className="card">
-          <summary>Sample walkthrough · Overfitting in Bengali</summary>
+        <details className="card" open>
+          <summary>
+            {t('Try a sample lesson', 'নমুনা পাঠ শুরু করুন', 'नमूना पाठ आज़माएँ')}
+          </summary>
           <p>
-            ইন্টারভিউতে training ও validation ফলের পার্থক্য ব্যাখ্যা করুন। ভুল হলে নতুন
-            প্রশ্নে আবার চেষ্টা করুন।
+            {t(
+              'Read the example, submit a quiz answer and check what changed in Skill DNA.',
+              'উদাহরণ পড়ুন, কুইজের উত্তর দিন এবং Skill DNA-তে পরিবর্তন দেখুন।',
+              'उदाहरण पढ़ें, क्विज़ का उत्तर दें और Skill DNA में बदलाव देखें।',
+            )}
           </p>
+          <Action to={route(next.slug)}>{next.title}</Action>{' '}
+          <Link to="/dna">Skill DNA</Link> ·{' '}
           <Link to="/interview">
-            Start a Data Scientist technical interview
-          </Link>{' '}
-          · <Link to="/lesson/overfitting">Review overfitting</Link> ·{' '}
-          <Link to="/dna">Check Skill DNA</Link>
+            {t('Mock interview', 'মক ইন্টারভিউ', 'मॉक इंटरव्यू')}
+          </Link>
         </details>
       )}
       <div className="stats">
@@ -289,6 +299,9 @@ export function DNA() {
         title="AI Skill DNA"
       >
         <Action to={route(d.next)}>{reason(d.reason, t)}</Action>
+        <Action secondary to="/report">
+          {t('Learning report', 'শেখার প্রতিবেদন', 'सीखने की रिपोर्ट')}
+        </Action>
       </Title>
       <div className="row">
         {Object.entries(states).map(([k, v]) => (

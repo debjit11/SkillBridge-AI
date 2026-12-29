@@ -130,7 +130,7 @@ export function Listen({
       >
         {playing ? <Pause /> : ended ? <RotateCcw /> : <Volume2 />}
         {busy
-          ? 'Preparing audio…'
+          ? t('Preparing audio…', 'অডিও তৈরি হচ্ছে…', 'ऑडियो तैयार हो रहा है…')
           : playing
             ? t('Pause', 'থামান', 'रोकें')
             : ended
@@ -139,7 +139,7 @@ export function Listen({
       </button>
       {(playing || audio.current) && (
         <select
-          aria-label="Playback speed"
+          aria-label={t('Playback speed', 'শোনার গতি', 'प्लेबैक की गति')}
           value={speed}
           onChange={(e) => {
             const rate = Number(e.target.value)
@@ -164,7 +164,7 @@ export function Listen({
             setEnded(true)
           }}
         >
-          Stop audio
+          {t('Stop audio', 'অডিও বন্ধ করুন', 'ऑडियो बंद करें')}
         </button>
       )}
     </span>
@@ -218,7 +218,17 @@ export function VoiceInput({
         throw Error('Recording unavailable. Use the text field.')
       currentPlayer?.pause()
       const id = session.current
-      const stream = await navigator.mediaDevices.getUserMedia({ audio: true })
+      const stream = await navigator.mediaDevices
+        .getUserMedia({ audio: true })
+        .catch(() => {
+          throw Error(
+            t(
+              'Microphone unavailable. Check browser permissions or type your answer.',
+              'মাইক্রোফোন চালু হয়নি। অনুমতি দেখুন বা উত্তর লিখুন।',
+              'माइक्रोफ़ोन उपलब्ध नहीं है। अनुमति जाँचें या उत्तर लिखें।',
+            ),
+          )
+        })
       const release = () => stream.getTracks().forEach((a) => a.stop())
       if (!active.current || id !== session.current) {
         release()
@@ -302,10 +312,15 @@ export function VoiceInput({
             {seconds >= 0 ? (
               <>
                 <Square />
-                Recording {seconds}s · {t('Stop', 'থামান', 'रोकें')}
+                {t('Recording', 'রেকর্ড হচ্ছে', 'रिकॉर्डिंग')} {seconds}s ·{' '}
+                {t('Stop', 'থামান', 'रोकें')}
               </>
             ) : busy ? (
-              'Processing voice…'
+              t(
+                'Processing voice…',
+                'অডিও প্রক্রিয়া চলছে…',
+                'ऑडियो संसाधित हो रहा है…',
+              )
             ) : (
               <>
                 <Mic />

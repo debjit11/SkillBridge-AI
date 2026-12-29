@@ -56,7 +56,10 @@ it('requests permissions only when recording is selected and recovers from denia
   const { notify } = mount(<VoiceInput value="" change={vi.fn()} />, true)
   expect(denied).not.toHaveBeenCalled()
   await userEvent.click(screen.getByText('Record answer'))
-  expect(notify).toHaveBeenCalledWith('Permission denied', true)
+  expect(notify).toHaveBeenCalledWith(
+    'Microphone unavailable. Check browser permissions or type your answer.',
+    true,
+  )
   expect(screen.getByRole('textbox')).toBeEnabled()
 })
 it('permits theme and language changes by accessible name', async () => {
@@ -74,19 +77,17 @@ it('requires a learner name before starting', async () => {
   expect(next).toBeEnabled()
 })
 it('submits the selected option and hint flag and renders feedback as text', async () => {
-  const send = vi
-    .fn()
-    .mockResolvedValue(
-      new Response(
-        JSON.stringify({
-          score: 100,
-          mastery: 64,
-          feedback: '<b>Good</b>',
-          columns: [],
-          rows: [],
-        }),
-      ),
-    )
+  const send = vi.fn().mockResolvedValue(
+    new Response(
+      JSON.stringify({
+        score: 100,
+        mastery: 64,
+        feedback: '<b>Good</b>',
+        columns: [],
+        rows: [],
+      }),
+    ),
+  )
   vi.stubGlobal('fetch', send)
   mount(
     <Exercise
