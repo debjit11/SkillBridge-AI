@@ -4,6 +4,7 @@ SkillBridge AI helps learners practise Python, SQL and machine learning in their
 
 **SoloNeuron** · Learn a New Skill · Sarvam AI Year-End Hackathon 2026
 
+
 [Open SkillBridge AI](https://skillbridge-ai-6pjp.onrender.com/) · [Recorded walkthrough](https://youtu.be/ha7_-WJQ4hs) · [Day 5 release notes](DAY_5_PROGRESS.md)
 
 Students and career changers often know they missed an interview question but have no clear way to practise the underlying skill. SkillBridge connects that answer to a lesson and a fresh attempt. A learner can then check whether their score changed and take a practice plan offline.
