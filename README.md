@@ -1,5 +1,6 @@
 # SkillBridge AI
 
+
 SkillBridge AI helps learners practise Python, SQL and machine learning in their preferred language. It connects diagnostic results, lessons, interviews and revision to a skill map that shows which concepts need more work.
 
 **SoloNeuron** · Learn a New Skill · Sarvam AI Year-End Hackathon 2026
